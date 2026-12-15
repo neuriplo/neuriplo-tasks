@@ -6,6 +6,7 @@ A set of framework-agnostic computer vision algorithms including common pre-proc
 * [tritonic](https://github.com/olibartfast/tritonic)
 * [neuriplo-infer](https://github.com/olibartfast/neuriplo-infer)
 * [neuriplo-track](https://github.com/olibartfast/neuriplo-track)
+* [deepstream-infer](https://github.com/olibartfast/deepstream-infer)
 
 ## Features
 
