@@ -11,6 +11,7 @@ of computer vision without adopting a particular runtime:
 - [tritonic](https://github.com/olibartfast/tritonic) — Triton client
 - [neuriplo-infer](https://github.com/olibartfast/neuriplo-infer) — multi-backend inference
 - [neuriplo-track](https://github.com/olibartfast/neuriplo-track) — multi-object tracking
+- [deepstream-infer](https://github.com/olibartfast/deepstream-infer) — DeepStream inference
 
 ## The problem
 
