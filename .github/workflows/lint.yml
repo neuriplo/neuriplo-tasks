@@ -3,6 +3,7 @@ name: C++ Lint & Build
 on:
   push:
     branches: [main]
+    tags: ['v*']
     paths-ignore:
       - 'export/**'
       - 'docs/**'
@@ -12,6 +13,7 @@ on:
       - 'PRE_COMMIT_GUIDE.md'
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, labeled]
     paths-ignore:
       - 'export/**'
       - 'docs/**'
@@ -19,14 +21,92 @@ on:
       - 'AGENTS.md'
       - 'CHANGELOG.md'
       - 'PRE_COMMIT_GUIDE.md'
+  schedule:
+    # Weekly extended run, skipped by ci-scope if main has no commit in 7 days.
+    - cron: '0 3 * * 0'
+  workflow_dispatch:
+    inputs:
+      full_matrix:
+        description: 'Run extended backend matrix'
+        type: boolean
+        default: true
 
+# Two-speed CI keeps the fast gate on every PR/main push. Extended checks run
+# only for the full-ci label, v* tags, an active weekly schedule, or dispatch.
+# A label event must not cancel the fast gate on the same PR, and tags must
+# never be cancelled mid-release. Schedule runs use their own group so a
+# short no-op check cannot cancel an in-progress push run.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: >-
+    ${{ github.workflow }}-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}${{ github.event_name == 'schedule' && '-schedule' || '' }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/v') && github.event.action != 'labeled' }}
 
 jobs:
+  # Two-speed selector. Fast checks run on every PR and main push. Extended
+  # checks run only when a PR carries full-ci, a v* tag is pushed, the weekly
+  # schedule sees a recent commit, or workflow_dispatch requests them.
+  ci-scope:
+    name: CI scope
+    if: ${{ github.event_name != 'pull_request' || github.event.action != 'labeled' || github.event.label.name == 'full-ci' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      run_fast: ${{ steps.decide.outputs.run_fast }}
+      run_extended: ${{ steps.decide.outputs.run_extended }}
+    steps:
+      - uses: actions/checkout@v4
+        if: ${{ github.event_name == 'schedule' }}
+        with:
+          fetch-depth: 0
+
+      - name: Decide CI scope
+        id: decide
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_ACTION: ${{ github.event.action }}
+          LABEL_NAME: ${{ github.event.label.name }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          REF: ${{ github.ref }}
+          FULL_MATRIX: ${{ inputs.full_matrix }}
+        run: |
+          set -euo pipefail
+          run_fast=false
+          run_extended=false
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            if [[ "$EVENT_ACTION" == "labeled" ]]; then
+              if [[ "$LABEL_NAME" == "full-ci" ]]; then
+                run_extended=true
+              fi
+            else
+              run_fast=true
+              if [[ "$PR_LABELS" == *'"full-ci"'* ]]; then
+                run_extended=true
+              fi
+            fi
+          elif [[ "$REF" == refs/tags/v* ]]; then
+            run_fast=true
+            run_extended=true
+          elif [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            run_fast=true
+            if [[ "$FULL_MATRIX" == "true" ]]; then
+              run_extended=true
+            fi
+          elif [[ "$EVENT_NAME" == "schedule" ]]; then
+            if [[ -n "$(git log -1 --since='7 days ago' HEAD)" ]]; then
+              run_extended=true
+            fi
+          else
+            run_fast=true
+          fi
+          echo "run_fast=${run_fast}" >> "$GITHUB_OUTPUT"
+          echo "run_extended=${run_extended}" >> "$GITHUB_OUTPUT"
+          echo "CI scope: event=${EVENT_NAME} action=${EVENT_ACTION} fast=${run_fast} extended=${run_extended}"
+
   format-check:
     name: Format Check
+    needs: ci-scope
+    if: ${{ needs.ci-scope.outputs.run_fast == 'true' }}
     # clang-format is pinned via pip for distro independence.
     runs-on: ubuntu-24.04
     steps:
@@ -46,6 +126,8 @@ jobs:
 
   clang-tidy:
     name: Clang-Tidy
+    needs: ci-scope
+    if: ${{ needs.ci-scope.outputs.run_extended == 'true' }}
     # ubuntu-latest moved to 26.04, which no longer ships clang-tidy-18.
     runs-on: ubuntu-24.04
     steps:
@@ -71,6 +153,8 @@ jobs:
 
   cppcheck:
     name: Cppcheck
+    needs: ci-scope
+    if: ${{ needs.ci-scope.outputs.run_fast == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -90,6 +174,8 @@ jobs:
 
   build-and-test:
     name: Build & Test
+    needs: ci-scope
+    if: ${{ needs.ci-scope.outputs.run_fast == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -115,6 +201,8 @@ jobs:
 
   valgrind:
     name: Valgrind
+    needs: ci-scope
+    if: ${{ needs.ci-scope.outputs.run_extended == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -158,6 +246,8 @@ jobs:
 
   build-warnings:
     name: Build with Strict Warnings
+    needs: ci-scope
+    if: ${{ needs.ci-scope.outputs.run_fast == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -180,6 +270,8 @@ jobs:
 
   windows-build:
     name: Windows Build & Test (MSVC)
+    needs: ci-scope
+    if: ${{ needs.ci-scope.outputs.run_extended == 'true' }}
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
