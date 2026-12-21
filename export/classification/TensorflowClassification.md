@@ -8,7 +8,7 @@ variables so TensorFlow C++ can restore it through `LoadSavedModel`.
 
 ```bash
 # Clone neuriplo-tasks if not already available
-git clone https://github.com/olibartfast/neuriplo-tasks.git
+git clone https://github.com/neuriplo/neuriplo-tasks.git
 cd neuriplo-tasks/export/classification/tensorflow
 python -m pip install -r requirements.txt
 python export_tf_saved_model_classifier.py --output model.savedmodel

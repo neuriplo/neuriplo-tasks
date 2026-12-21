@@ -46,9 +46,9 @@ must defer to this one.
 - **Tests**: `tests/` (GoogleTest, fetched via CMake `FetchContent`)
 - **Core runtime dependencies**: none; an optional adapter provides stb image I/O
 - **Consumers**: [tritonic](https://github.com/olibartfast/tritonic),
-  [neuriplo-infer](https://github.com/olibartfast/neuriplo-infer),
+  [neuriplo-infer](https://github.com/neuriplo/neuriplo-infer),
   [deepstream-infer](https://github.com/olibartfast/deepstream-infer)
-- **GitHub repo**: `https://github.com/olibartfast/neuriplo-tasks`
+- **GitHub repo**: `https://github.com/neuriplo/neuriplo-tasks`
 
 `neuriplo-tasks` provides framework-agnostic computer-vision pre/postprocessing
 for inference engines.

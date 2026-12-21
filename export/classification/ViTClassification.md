@@ -13,12 +13,12 @@ ViT (Vision Transformer) models apply transformer architectures to image classif
 For model export, use:
 ```bash
 # Clone neuriplo-tasks if not already available
-git clone https://github.com/olibartfast/neuriplo-tasks.git
+git clone https://github.com/neuriplo/neuriplo-tasks.git
 cd neuriplo-tasks/export/classification/vit/onnx
 python export.py
 ```
 
-See [neuriplo-tasks export documentation](https://github.com/olibartfast/neuriplo-tasks/tree/main/export) for detailed usage.
+See [neuriplo-tasks export documentation](https://github.com/neuriplo/neuriplo-tasks/tree/main/export) for detailed usage.
 
 ## Quick Comparison
 

@@ -143,24 +143,24 @@ These exported models can be used with:
 - Custom inference implementations
 
 Refer to:
-* [Object Detection](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/detection/ObjectDetection.md)
-* [Classification](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/classification/Classification.md)
+* [Object Detection](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/detection/ObjectDetection.md)
+* [Classification](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/classification/Classification.md)
 
-* [Instance Segmentation](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/segmentation/InstanceSegmentation.md)
-* [Optical Flow](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/optical_flow/OpticalFlow.md)
-* [Keypoint Matching](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/keypoint_matching/README.md)
-* [Pose Estimation](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/pose_estimation/PoseEstimation.md)
-* [Depth Estimation](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/depth_estimation/DepthEstimation.md)
-* [Open-Vocabulary Detection](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/open_vocab_detection/OWLv2.md)
-* [Video Classification](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/video_classification/VideoClassification.md)
-* [Image Understanding (VLM)](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/image_understanding/ImageUnderstanding.md)
-* [YOLO-World (Fixed Vocabulary)](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/detection/yolo_world/README.md)
-* [EdgeCrafter Detection](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/detection/edgecrafter/README.md)
-* [EdgeCrafter Segmentation](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/segmentation/edgecrafter/README.md)
-* [RF-DETR Keypoint Pose Estimation](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/pose_estimation/rfdetr/README.md)
-* [EdgeCrafter Pose Estimation](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/pose_estimation/edgecrafter/README.md)
-* [Gaze Estimation](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/gaze_estimation/GazeEstimation.md)
-* [Monocular 3D Detection](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/monocular_3d_detection/Monocular3DDetection.md)
+* [Instance Segmentation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/segmentation/InstanceSegmentation.md)
+* [Optical Flow](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/optical_flow/OpticalFlow.md)
+* [Keypoint Matching](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/keypoint_matching/README.md)
+* [Pose Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/pose_estimation/PoseEstimation.md)
+* [Depth Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/depth_estimation/DepthEstimation.md)
+* [Open-Vocabulary Detection](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/open_vocab_detection/OWLv2.md)
+* [Video Classification](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/video_classification/VideoClassification.md)
+* [Image Understanding (VLM)](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/image_understanding/ImageUnderstanding.md)
+* [YOLO-World (Fixed Vocabulary)](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/detection/yolo_world/README.md)
+* [EdgeCrafter Detection](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/detection/edgecrafter/README.md)
+* [EdgeCrafter Segmentation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/segmentation/edgecrafter/README.md)
+* [RF-DETR Keypoint Pose Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/pose_estimation/rfdetr/README.md)
+* [EdgeCrafter Pose Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/pose_estimation/edgecrafter/README.md)
+* [Gaze Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/gaze_estimation/GazeEstimation.md)
+* [Monocular 3D Detection](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/monocular_3d_detection/Monocular3DDetection.md)
 
 
 For Triton-specific deployment tools, see [tritonic](https://github.com/olibartfast/tritonic/tree/master/deploy) repository.

@@ -83,7 +83,7 @@ cmake -Bbuild -H. \
 ```
 
 The install must expose `libllama.so`, `libmtmd.so`, and the `ggml` shared libraries.
-See [neuriplo/cmake/LinkBackend.cmake](https://github.com/olibartfast/neuriplo/blob/master/cmake/LinkBackend.cmake) for the exact link flags.
+See [neuriplo/cmake/LinkBackend.cmake](https://github.com/neuriplo/neuriplo/blob/main/cmake/LinkBackend.cmake) for the exact link flags.
 
 ## Context Length
 

@@ -55,5 +55,5 @@ Same as RF-DETR detection:
 
 ## References
 
-- [neuriplo-tasks](https://github.com/olibartfast/neuriplo-tasks)
+- [neuriplo-tasks](https://github.com/neuriplo/neuriplo-tasks)
 - [rf-detr-cpp-inference](https://github.com/olibartfast/rf-detr-cpp-inference)

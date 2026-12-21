@@ -2,7 +2,7 @@ name: C++ Lint & Build
 
 on:
   push:
-    branches: [master, develop, "release/**", "feature/**", "feat/**"]
+    branches: [main]
     paths-ignore:
       - 'export/**'
       - 'docs/**'
@@ -11,7 +11,7 @@ on:
       - 'CHANGELOG.md'
       - 'PRE_COMMIT_GUIDE.md'
   pull_request:
-    branches: [develop, master]
+    branches: [main]
     paths-ignore:
       - 'export/**'
       - 'docs/**'
@@ -19,6 +19,10 @@ on:
       - 'AGENTS.md'
       - 'CHANGELOG.md'
       - 'PRE_COMMIT_GUIDE.md'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   format-check:

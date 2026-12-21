@@ -2,7 +2,7 @@ name: Classifier export regressions
 
 on:
   push:
-    branches: [master, develop, 'release/**', 'feature/**', 'feat/**']
+    branches: [main]
     paths:
       - 'VERSION'
       - 'export/classification/torchvision/**'
@@ -14,7 +14,7 @@ on:
       - 'tests/test_depth_export.py'
       - '.github/workflows/export-tests.yml'
   pull_request:
-    branches: [develop, master]
+    branches: [main]
     paths:
       - 'VERSION'
       - 'export/classification/torchvision/**'
@@ -25,6 +25,10 @@ on:
       - 'tests/test_verify_tpu_saved_model.py'
       - 'tests/test_depth_export.py'
       - '.github/workflows/export-tests.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   preserve-pretrained-head:

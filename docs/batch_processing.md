@@ -3,7 +3,7 @@
 How to run **N independent images** through a single `TaskInterface` using the
 batch helpers (`batchPreprocess`, `batchPostprocess`). Intended for downstream
 repos such as [tritonic](https://github.com/olibartfast/tritonic) and
-[neuriplo-infer](https://github.com/olibartfast/neuriplo-infer).
+[neuriplo-infer](https://github.com/neuriplo/neuriplo-infer).
 
 **Related**
 

@@ -6,7 +6,7 @@ Use the universal YOLO exporter supporting **all YOLO versions** (v5-v12, NAS, y
 
 ```bash
 # Clone neuriplo-tasks if not already available
-git clone https://github.com/olibartfast/neuriplo-tasks.git
+git clone https://github.com/neuriplo/neuriplo-tasks.git
 cd neuriplo-tasks/export/detection/yolo
 
 # For ultralytics-based models (v8, v9, v10, v11, v12, 26), i.e.
@@ -137,7 +137,7 @@ python export.py --model yolov8s-worldv2.pt --classes person bus "traffic light"
 
 - **Output Format**: `[1, 4 + num_classes, 8400]`, same as YOLOv8; class ids follow the `--classes` order
 - **Model Type**: `yoloworld`
-- **Note**: the vocabulary is fixed at export time; re-export to change it. See [export/detection/yolo_world/README.md](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/detection/yolo_world/README.md)
+- **Note**: the vocabulary is fixed at export time; re-export to change it. See [export/detection/yolo_world/README.md](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/detection/yolo_world/README.md)
 
 ## YOLO-NAS
 ### OnnxRuntime
@@ -161,7 +161,7 @@ Use the universal export launcher that supports **all RT-DETR versions** (v1, v2
 
 ```bash
 # Clone neuriplo-tasks if not already available
-git clone https://github.com/olibartfast/neuriplo-tasks.git
+git clone https://github.com/neuriplo/neuriplo-tasks.git
 cd neuriplo-tasks/export/detection/rtdetr
 
 bash export.sh \
@@ -373,7 +373,7 @@ Run the export script with your desired parameters:
 
 ```bash
 # Clone neuriplo-tasks if not already available
-git clone https://github.com/olibartfast/neuriplo-tasks.git
+git clone https://github.com/neuriplo/neuriplo-tasks.git
 cd neuriplo-tasks/export/detection/rfdetr
 
 python export.py <input_params>  # use --help for details

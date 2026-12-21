@@ -6,7 +6,7 @@ standard YOLOv8 detection output and runs through the existing YOLO postprocesso
 
 This is **not** runtime open-vocabulary detection: changing the class list means exporting again.
 For prompts at inference time, use OWLv2 or Grounding DINO
-(see [Open-Vocabulary Detection](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/open_vocab_detection/OWLv2.md)).
+(see [Open-Vocabulary Detection](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/open_vocab_detection/OWLv2.md)).
 
 ## Prerequisites
 
@@ -21,7 +21,7 @@ downloaded automatically.
 ## Export
 
 ```bash
-git clone https://github.com/olibartfast/neuriplo-tasks.git
+git clone https://github.com/neuriplo/neuriplo-tasks.git
 cd neuriplo-tasks/export/detection/yolo_world
 
 # Inline vocabulary, checked with ONNX Runtime

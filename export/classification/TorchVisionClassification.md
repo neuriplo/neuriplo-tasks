@@ -7,7 +7,7 @@ Use the provided export script for Torchvision models:
 
 ```bash
 # Clone neuriplo-tasks if not already available
-git clone https://github.com/olibartfast/neuriplo-tasks.git
+git clone https://github.com/neuriplo/neuriplo-tasks.git
 cd neuriplo-tasks/export/classification/torchvision
 
 # Export ResNet50 to ONNX

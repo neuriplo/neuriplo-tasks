@@ -15,7 +15,7 @@ The Depth Anything V2 exporter produces:
 
 ## Usage
 
-For YOLO26 depth setup, ONNX export, and tensor contracts, see the [YOLO depth guide](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/depth_estimation/yolo_depth/README.md).
+For YOLO26 depth setup, ONNX export, and tensor contracts, see the [YOLO depth guide](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/depth_estimation/yolo_depth/README.md).
 
 ```bash
 # Default export

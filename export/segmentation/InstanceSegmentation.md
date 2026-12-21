@@ -44,7 +44,7 @@ For instance segmentation, use the export script from neuriplo-tasks:
 
 ```bash
 # Clone neuriplo-tasks if not already available
-git clone https://github.com/olibartfast/neuriplo-tasks.git
+git clone https://github.com/neuriplo/neuriplo-tasks.git
 cd neuriplo-tasks/export/segmentation/rfdetr
 
 python export.py --simplify --input_size 432

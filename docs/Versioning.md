@@ -64,8 +64,8 @@ When merging a PR into `develop`, add a line under `[Unreleased]` in the appropr
    ```
    Update the comparison links at the bottom:
    ```markdown
-   [Unreleased]: https://github.com/olibartfast/neuriplo-tasks/compare/v0.2.0...HEAD
-   [0.2.0]: https://github.com/olibartfast/neuriplo-tasks/compare/v0.1.0...v0.2.0
+   [Unreleased]: https://github.com/neuriplo/neuriplo-tasks/compare/v0.2.0...HEAD
+   [0.2.0]: https://github.com/neuriplo/neuriplo-tasks/compare/v0.1.0...v0.2.0
    ```
 
 4. **Merge into `master`** and tag:
@@ -80,7 +80,7 @@ When merging a PR into `develop`, add a line under `[Unreleased]` in the appropr
    Extract the release section from `CHANGELOG.md` (everything under
    `## [X.Y.Z]` down to the next `## [` header) and pass it via `--notes`:
    ```
-   gh release create v0.2.0 --repo olibartfast/neuriplo-tasks --title "v0.2.0" \
+   gh release create v0.2.0 --repo neuriplo/neuriplo-tasks --title "v0.2.0" \
      --latest \
      --notes "$(sed -n '/^## \[0\.2\.0\]/,/^## \[/{ /^## \[/!p}' CHANGELOG.md | sed '/^$/N;/^\n$/d')"
    ```
@@ -95,7 +95,7 @@ When merging a PR into `develop`, add a line under `[Unreleased]` in the appropr
 
    Verify the badge landed on the right tag:
    ```
-   gh api repos/olibartfast/neuriplo-tasks/releases/latest --jq .tag_name
+   gh api repos/neuriplo/neuriplo-tasks/releases/latest --jq .tag_name
    ```
 
    Every tag must have a corresponding release. There must never be a tag
@@ -115,7 +115,7 @@ When creating releases for tags that already exist, two rules prevent the
 ```
 for tag in $(git tag --sort=v:refname); do
   gh release view "$tag" >/dev/null 2>&1 && continue
-  gh release create "$tag" --repo olibartfast/neuriplo-tasks --title "$tag" \
+  gh release create "$tag" --repo neuriplo/neuriplo-tasks --title "$tag" \
     --latest=false \
     --notes "$(sed -n "/^## \[${tag#v}\]/,/^## \[/{ /^## \[/!p}" CHANGELOG.md | sed '/^$/N;/^\n$/d')"
 done
