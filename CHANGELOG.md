@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-25
+
 ### Changed
 - **Breaking:** Rename the `PoseEstimation` task family to `HumanPoseEstimation2D`
   (`TaskType::HumanPoseEstimation2D`, `HumanPoseEstimation2DTask`,
@@ -325,7 +327,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - clang-format and clang-tidy configuration
 - CI workflow with lint, static analysis, build, and test jobs
 
-[Unreleased]: https://github.com/olibartfast/neuriplo-tasks/compare/v0.8.5...HEAD
+[Unreleased]: https://github.com/neuriplo/neuriplo-tasks/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/neuriplo/neuriplo-tasks/compare/v0.9.0...v0.10.0
+[0.9.0]: https://github.com/neuriplo/neuriplo-tasks/compare/v0.8.5...v0.9.0
 [0.8.5]: https://github.com/olibartfast/neuriplo-tasks/compare/v0.8.4...v0.8.5
 [0.8.4]: https://github.com/olibartfast/neuriplo-tasks/compare/v0.8.3...v0.8.4
 [0.8.3]: https://github.com/olibartfast/neuriplo-tasks/compare/v0.8.2...v0.8.3
