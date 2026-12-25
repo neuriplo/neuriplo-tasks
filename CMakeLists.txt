@@ -115,6 +115,7 @@ set(CORE_SOURCES
     src/gaze_estimation/gaze_estimation_postprocessor.cpp
     src/monocular_3d_detection/monocular_3d_detection_task.cpp
     src/monocular_3d_detection/monocular_3d_detection_postprocessor.cpp
+    src/object_pose_estimation_6d/object_pose_estimation_6d_task.cpp
 
     # Preprocessors (still separate as they're reusable)
     src/object_detection/detection_preprocessor.cpp
@@ -205,6 +206,7 @@ set(CORE_HEADERS
     include/neuriplo/tasks/monocular_3d_detection/monocular_3d_detection_types.hpp
     include/neuriplo/tasks/monocular_3d_detection/monocular_3d_detection_task.hpp
     include/neuriplo/tasks/monocular_3d_detection/monocular_3d_detection_postprocessor.hpp
+    include/neuriplo/tasks/object_pose_estimation_6d/object_pose_estimation_6d_task.hpp
 
     # Preprocessor Headers (still separate as they're reusable)
     include/neuriplo/tasks/object_detection/detection_preprocessor.hpp

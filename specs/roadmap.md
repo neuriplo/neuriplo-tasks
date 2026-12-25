@@ -66,6 +66,10 @@ which stays the authority on the detail. This is the shape of the arc:
   verified against the v0.1 ONNX release; matcher keypoints are forwarded as
   tensors since the graph returns indices only. Packet:
   [2026-11-09-flexglue](2026-11-09-flexglue/requirements.md).
+- **6D object pose estimation — FoundationPose contract scaffold.**
+  `ObjectPoseEstimation6DTask`, `ObjectPose6D`, and `foundationpose*` routing;
+  pre/postprocessing intentionally pending a verified export contract. Packet:
+  [2026-12-25-object-pose-estimation-6d](2026-12-25-object-pose-estimation-6d/requirements.md).
 
 ## Proposed
 

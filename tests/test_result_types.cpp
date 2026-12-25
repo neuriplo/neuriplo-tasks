@@ -40,6 +40,8 @@ std::string resultTypeName(const Result& result) {
             return "gaze_estimation";
         } else if constexpr (std::is_same_v<T, Monocular3DDetection>) {
             return "monocular_3d_detection";
+        } else if constexpr (std::is_same_v<T, ObjectPose6D>) {
+            return "object_pose_estimation_6d";
         }
     });
 }
@@ -324,14 +326,23 @@ TEST_F(ResultTypesTest, VisitResultAcceptsEveryResultAlternative) {
     const std::vector<Result> results = {
         Classification{},      Detection{},      OpenVocabDetection{},   InstanceSegmentation{}, OpticalFlow{},
         VideoClassification{}, HumanPose2D{},    DepthEstimation{},      GaussianSplatting{},    ImageUnderstanding{},
-        KeypointMatching{},    GazeEstimation{}, Monocular3DDetection{},
+        KeypointMatching{},    GazeEstimation{}, Monocular3DDetection{}, ObjectPose6D{},
     };
     const std::vector<std::string> expected = {
-        "classification",           "detection",         "open_vocab_detection",
-        "instance_segmentation",    "optical_flow",      "video_classification",
-        "human_pose_estimation_2d", "depth_estimation",  "gaussian_splatting",
-        "image_understanding",      "keypoint_matching", "gaze_estimation",
+        "classification",
+        "detection",
+        "open_vocab_detection",
+        "instance_segmentation",
+        "optical_flow",
+        "video_classification",
+        "human_pose_estimation_2d",
+        "depth_estimation",
+        "gaussian_splatting",
+        "image_understanding",
+        "keypoint_matching",
+        "gaze_estimation",
         "monocular_3d_detection",
+        "object_pose_estimation_6d",
     };
 
     ASSERT_EQ(results.size(), expected.size());
@@ -363,6 +374,7 @@ TEST_F(ResultTypesTest, TaskTypeEnumValues) {
     EXPECT_EQ(static_cast<int>(TaskType::DepthEstimation), 6);
     EXPECT_EQ(static_cast<int>(TaskType::OpenVocabDetection), 7);
     EXPECT_EQ(static_cast<int>(TaskType::KeypointMatching), 10);
+    EXPECT_EQ(static_cast<int>(TaskType::ObjectPoseEstimation6D), 13);
 }
 
 int main(int argc, char** argv) {
@@ -374,9 +386,11 @@ TEST_F(ResultTypesTest, AppendedGazePreservesExistingAlternativeIndices) {
     EXPECT_EQ(Result(KeypointMatching{}).index(), 10U);
     EXPECT_EQ(Result(GazeEstimation{}).index(), 11U);
     EXPECT_EQ(Result(Monocular3DDetection{}).index(), 12U);
+    EXPECT_EQ(Result(ObjectPose6D{}).index(), 13U);
     EXPECT_EQ(static_cast<int>(TaskType::KeypointMatching), 10);
     EXPECT_EQ(static_cast<int>(TaskType::GazeEstimation), 11);
     EXPECT_EQ(static_cast<int>(TaskType::Monocular3DDetection), 12);
+    EXPECT_EQ(static_cast<int>(TaskType::ObjectPoseEstimation6D), 13);
 }
 
 TEST_F(ResultTypesTest, MonocularCuboidIsSeparateFromHumanPose) {

@@ -218,6 +218,7 @@ task headers are needed by consumers.
 | Keypoint Matching     | `KeypointMatchingTask`       | `SuperGluePostprocessor`, `LightGluePostprocessor`, `MatchAnythingPostprocessor`, `FlexGluePostprocessor` |
 | Gaze Estimation       | `GazeEstimationTask`         | `GazePostprocessor`                                                   |
 | Monocular 3D Detection | `Monocular3DDetectionTask`  | `Monocular3DPostprocessor`                                            |
+| 6D Object Pose Estimation | `ObjectPoseEstimation6DTask` | _(pending verified FoundationPose contract)_                        |
 
 ### `Tensor` type
 
@@ -254,6 +255,7 @@ in `taskDescriptors()` are checked in order (first match wins):
 13. `"gemma4"`, `"gemma"`, `"llama"`, `"llamacpp"`, `"imageunderstanding"` → `ImageUnderstandingTask`
 14. Gaze: `"gaze"`, `ethxgaze*`, `gazetr*`, `*gaze*` → `GazeEstimationTask`
 15. Monocular 3D: `urbanomni*`, `monocular3d*`, `"mono3d"` → `Monocular3DDetectionTask`
+16. 6D Object Pose Estimation: `foundationpose*`, `"objectpose6d"`, `"objectposeestimation6d"` → `ObjectPoseEstimation6DTask`
 
 ### `export/` directory
 

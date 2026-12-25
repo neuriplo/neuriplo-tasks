@@ -198,6 +198,8 @@ TEST_F(TaskFactoryTest, FactoryRoutesEveryTaskDomain) {
         {"owlv2", TaskType::OpenVocabDetection},
         {"lgm", TaskType::GaussianSplatting},
         {"gemma4", TaskType::ImageUnderstanding},
+        {"foundationpose", TaskType::ObjectPoseEstimation6D},
+        {"objectpose6d", TaskType::ObjectPoseEstimation6D},
     };
 
     auto info = createValidModelInfo();
@@ -259,6 +261,9 @@ TEST_F(TaskFactoryTest, NormalizedAliasesRouteToSameTaskType) {
     expectAliasesRouteTo({"LGM-Mini", "lgm_mini", " LGM MINI "}, TaskType::GaussianSplatting);
     expectAliasesRouteTo({"Image-Understanding", "image_understanding", " IMAGE UNDERSTANDING "},
                          TaskType::ImageUnderstanding);
+    expectAliasesRouteTo({"FoundationPose", "foundation_pose", " FOUNDATION POSE "}, TaskType::ObjectPoseEstimation6D);
+    expectAliasesRouteTo({"ObjectPose6D", "object_pose_6d", "objectposeestimation6d"},
+                         TaskType::ObjectPoseEstimation6D);
 }
 
 TEST_F(TaskFactoryTest, PrefixAndSubstringAliasesRouteToDocumentedTaskTypes) {

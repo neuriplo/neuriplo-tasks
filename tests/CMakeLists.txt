@@ -184,6 +184,14 @@ target_link_libraries(test_human_pose_estimation_2d
     GTest::Main
 )
 
+# 6D object pose estimation tests
+add_executable(test_object_pose_estimation_6d test_object_pose_estimation_6d.cpp)
+target_link_whole_archive(test_object_pose_estimation_6d neuriplo-tasks)
+target_link_libraries(test_object_pose_estimation_6d
+    GTest::GTest
+    GTest::Main
+)
+
 # Depth estimation tests
 add_executable(test_depth_estimation test_depth_estimation.cpp)
 target_link_whole_archive(test_depth_estimation neuriplo-tasks)
@@ -288,6 +296,7 @@ add_test(NAME test_optical_flow COMMAND test_optical_flow)
 add_test(NAME test_keypoint_matching COMMAND test_keypoint_matching)
 add_test(NAME test_video_classification COMMAND test_video_classification)
 add_test(NAME test_human_pose_estimation_2d COMMAND test_human_pose_estimation_2d)
+add_test(NAME test_object_pose_estimation_6d COMMAND test_object_pose_estimation_6d)
 add_test(NAME test_depth_estimation COMMAND test_depth_estimation)
 add_test(NAME test_open_vocab_detection COMMAND test_open_vocab_detection)
 add_test(NAME test_gaussian_splatting COMMAND test_gaussian_splatting)

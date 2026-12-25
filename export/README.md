@@ -35,6 +35,8 @@ export/
 ├── monocular_3d_detection/
 │   ├── Monocular3DDetection.md # Cuboid export overview
 │   └── urbanomnidetect/        # UrbanOmniDetect v1/v2 export
+├── object_pose_estimation_6d/
+│   └── ObjectPoseEstimation6D.md # FoundationPose contract guide
 ├── depth_estimation/
 │   ├── depth_anything_v2/  # Depth Anything V2 depth export
 │   ├── depth_anything_3/  # Depth Anything 3 relative-depth export
@@ -161,6 +163,7 @@ Refer to:
 * [EdgeCrafter Pose Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/human_pose_estimation_2d/edgecrafter/README.md)
 * [Gaze Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/gaze_estimation/GazeEstimation.md)
 * [Monocular 3D Detection](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/monocular_3d_detection/Monocular3DDetection.md)
+* [6D Object Pose Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/object_pose_estimation_6d/ObjectPoseEstimation6D.md)
 
 
 For Triton-specific deployment tools, see [tritonic](https://github.com/olibartfast/tritonic/tree/master/deploy) repository.

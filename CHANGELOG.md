@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- 6D object pose estimation task scaffold: `TaskType::ObjectPoseEstimation6D`,
+  `ObjectPoseEstimation6DTask`, and `ObjectPose6D` result with factory routing
+  for `foundationpose*`, `objectpose6d`, and `objectposeestimation6d`.
+  Preprocessing/postprocessing throw `std::logic_error` until the FoundationPose
+  RGB-D/intrinsics/object-reference and tensor output contract is verified.
+
 ### Changed
 - **Breaking:** Rename the `PoseEstimation` task family to `HumanPoseEstimation2D`
   (`TaskType::HumanPoseEstimation2D`, `HumanPoseEstimation2DTask`,

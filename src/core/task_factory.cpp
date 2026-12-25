@@ -12,6 +12,7 @@
 #include "neuriplo/tasks/keypoint_matching/keypoint_matching_task.hpp"
 #include "neuriplo/tasks/monocular_3d_detection/monocular_3d_detection_task.hpp"
 #include "neuriplo/tasks/object_detection/object_detection_task.hpp"
+#include "neuriplo/tasks/object_pose_estimation_6d/object_pose_estimation_6d_task.hpp"
 #include "neuriplo/tasks/open_vocab_detection/open_vocab_detection_task.hpp"
 #include "neuriplo/tasks/optical_flow/optical_flow_postprocessor.hpp"
 #include "neuriplo/tasks/optical_flow/optical_flow_task.hpp"
@@ -45,6 +46,7 @@ enum class TaskFamily : uint8_t {
     KeypointMatching,
     GazeEstimation,
     Monocular3DDetection,
+    ObjectPoseEstimation6D,
 };
 
 struct TaskDescriptor {
@@ -260,6 +262,15 @@ const std::vector<TaskDescriptor>& taskDescriptors() {
                     normalized == "mono3d";
          },
          createMonocular3DTask},
+
+        // 6D object pose estimation aliases.
+        {"ObjectPoseEstimation6D", TaskFamily::ObjectPoseEstimation6D,
+         [](const std::string& normalized) {
+             return startsWith(normalized, "foundationpose") || normalized == "objectpose6d" ||
+                    normalized == "objectposeestimation6d";
+         },
+         []([[maybe_unused]] const std::string& model_type, const std::string& normalized, const ModelInfo& model_info,
+            const TaskConfig&) { return std::make_unique<ObjectPoseEstimation6DTask>(model_info, normalized); }},
     };
 
     return descriptors;

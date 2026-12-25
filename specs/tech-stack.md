@@ -48,7 +48,8 @@ CI runs `ON`), `SANITIZERS` (`OFF`, ASan + UBSan).
 
 Domains: `object_detection`, `instance_segmentation`, `classification`,
 `video_classification`, `human_pose_estimation_2d`, `depth_estimation`, `optical_flow`,
-`open_vocab_detection`, `gaussian_splatting`, `image_understanding`, `core`.
+`open_vocab_detection`, `gaussian_splatting`, `image_understanding`,
+`object_pose_estimation_6d`, `core`.
 
 ## The two contracts that must not break
 

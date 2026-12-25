@@ -18,6 +18,7 @@ A set of framework-agnostic computer vision algorithms including common pre-proc
 - **Keypoint Matching**: SuperGlue, LightGlue and FlexGlue (image pair → matched keypoints, decoded); MatchAnything routed, decoder pending a verified ONNX contract
 - **2D Human Pose Estimation**: YOLO pose (v5/v8/v11/v26), ViTPose, EdgeCrafter, RF-DETR keypoint pose
 - **Monocular 3D Detection**: UrbanOmniDetect-style projected cuboids (single YOLO-pose tensor: 2D box + 8 projected corners, verified against a real export)
+- **6D Object Pose Estimation**: FoundationPose task routing and `ObjectPose6D` result (API skeleton; pre/postprocessing pending a verified ONNX contract)
 - **Gaze Estimation**: ETH-XGaze-style appearance-based gaze (pitch/yaw radians or 3D vector, ImageNet 224 face crop)
 - **Depth Estimation**: Depth Anything V2, Depth Anything 3 (relative depth), YOLO26 Depth
 - **Open-Vocabulary Detection**: OWLv2 / OWL-ViT style text-conditioned detection; Grounding DINO; YOLO-World (fixed vocabulary)
@@ -320,6 +321,12 @@ RF-DETR keypoint models output per-keypoint visibility and 2×2 pixel covariance
 Input: RGB NCHW float `[B,3,H,W]` (640/1280/1920 to match the checkpoint) with YOLO letterboxing to `[0,1]`. Output is one `output0` tensor: v1 `[B, 4+nc+16, N]` channels-first (`cx, cy, w, h`, class scores, 8× corner `x, y` pairs in input pixels — no per-corner confidence) or kd=3 variants with `x, y, conf` triples, v1 rows `[B, N, 5+nc+8kd]` with objectness, or v2 `[B, N, 30]` end-to-end rows (`x1, y1, x2, y2, score, class_id`, corners). Boxes and corners are mapped back past letterbox padding to the original frame. Results are `Monocular3DDetection` entries with `bbox`, `class_id`, `class_confidence`, 8 `projected_corners` (0-3 ground, 4-7 roof, `i+4` above `i`, 0/3 front face), and `geometry_confidence` as the mean corner confidence (falls back to the detection score when the export carries none). Rows below `TaskConfig::confidence_threshold` (default 0.25) are dropped, then class-agnostic NMS runs.
 
 For export details, see [export/monocular_3d_detection/urbanomnidetect/README.md](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/monocular_3d_detection/urbanomnidetect/README.md).
+
+**6D Object Pose Estimation:**
+- `"foundationpose"` - FoundationPose (any string starting with `foundationpose`)
+- `"objectpose6d"`, `"objectposeestimation6d"` - generic aliases
+
+`ObjectPoseEstimation6DTask` currently provides the public task/result contract (`ObjectPose6D`: row-major 3×3 rotation, translation in metres, confidence, optional `track_id`). Preprocessing and postprocessing throw `std::logic_error` until the FoundationPose RGB-D/intrinsics/object-reference and tensor output contract is verified; see [export/object_pose_estimation_6d/ObjectPoseEstimation6D.md](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/object_pose_estimation_6d/ObjectPoseEstimation6D.md).
 
 **Gaze Estimation:**
 - `"gaze"` - generic appearance-based gaze

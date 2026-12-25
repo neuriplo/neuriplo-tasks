@@ -139,6 +139,21 @@ struct HumanPose2D {
 };
 
 /**
+ * @brief 6D object pose result structure
+ *
+ * Represents a rigid object's pose relative to the camera or world frame.
+ * Rotation is a row-major 3×3 matrix; translation is in metres.
+ */
+struct ObjectPose6D {
+    std::array<float, 9> rotation{1.0F, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 1.0F}; ///< Row-major 3×3 rotation
+    std::array<float, 3> translation{0.0F, 0.0F, 0.0F};                                  ///< Translation in metres
+    float confidence{0.0F};                                                              ///< Pose confidence
+    int track_id{-1}; ///< Tracking identifier, -1 when untracked
+
+    ObjectPose6D() = default;
+};
+
+/**
  * @brief Gaze estimation result structure
  *
  * Gaze estimation predicts where a person is looking. It is distinct from
@@ -230,7 +245,7 @@ struct ImageUnderstanding {
  */
 using Result = std::variant<Classification, Detection, OpenVocabDetection, InstanceSegmentation, OpticalFlow,
                             VideoClassification, HumanPose2D, DepthEstimation, GaussianSplatting, ImageUnderstanding,
-                            KeypointMatching, GazeEstimation, Monocular3DDetection>;
+                            KeypointMatching, GazeEstimation, Monocular3DDetection, ObjectPose6D>;
 
 /**
  * @brief Optional visitor helper for Result (forwards to std::visit).
@@ -262,7 +277,8 @@ enum class TaskType : uint8_t {
     ImageUnderstanding,
     KeypointMatching,
     GazeEstimation,
-    Monocular3DDetection
+    Monocular3DDetection,
+    ObjectPoseEstimation6D
 };
 
 } // namespace neuriplo_tasks
