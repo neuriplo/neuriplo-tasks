@@ -2,7 +2,7 @@
 
 #include "neuriplo/tasks/core/preprocessor.hpp"
 #include "neuriplo/tasks/core/task_interface.hpp"
-#include "neuriplo/tasks/pose_estimation/pose_postprocessor.hpp"
+#include "neuriplo/tasks/human_pose_estimation_2d/pose_postprocessor.hpp"
 
 #include <cstdint>
 #include <memory>
@@ -12,13 +12,13 @@ namespace neuriplo_tasks {
 
 class PosePreprocessStrategy;
 
-class PoseEstimationTask : public TaskInterface {
+class HumanPoseEstimation2DTask : public TaskInterface {
   public:
-    explicit PoseEstimationTask(const ModelInfo& model_info, const std::string& model_type,
-                                float confidence_threshold = 0.25f, float nms_threshold = 0.45f);
-    ~PoseEstimationTask() override;
+    explicit HumanPoseEstimation2DTask(const ModelInfo& model_info, const std::string& model_type,
+                                       float confidence_threshold = 0.25f, float nms_threshold = 0.45f);
+    ~HumanPoseEstimation2DTask() override;
 
-    TaskType getTaskType() override { return TaskType::PoseEstimation; }
+    TaskType getTaskType() override { return TaskType::HumanPoseEstimation2D; }
 
     std::vector<std::vector<uint8_t>> preprocess(const std::vector<Image>& imgs) override;
 

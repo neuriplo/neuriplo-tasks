@@ -22,7 +22,7 @@ struct CuboidKeypoint {
 /**
  * @brief Result of monocular 3D object detection represented by a projected cuboid.
  *
- * This is intentionally separate from PoseEstimation: the eight keypoints are
+ * This is intentionally separate from HumanPoseEstimation2D: the eight keypoints are
  * rigid-object cuboid corners, not 2D/3D human skeleton joints and not a
  * canonical 6-DoF (R,t) object pose.
  *

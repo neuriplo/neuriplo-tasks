@@ -130,19 +130,19 @@ struct KeypointMatching {
 /**
  * @brief Pose estimation result structure
  */
-struct PoseEstimation {
+struct HumanPose2D {
     BoundingBox bbox; ///< Bounding box (populated by detection-based models e.g. YOLO pose)
     std::vector<Keypoint> keypoints;
     float score{0.0f};
 
-    PoseEstimation() = default;
+    HumanPose2D() = default;
 };
 
 /**
  * @brief Gaze estimation result structure
  *
  * Gaze estimation predicts where a person is looking. It is distinct from
- * PoseEstimation, which represents 2D human skeletal keypoints.
+ * HumanPose2D, which represents 2D human skeletal keypoints.
  */
 struct GazeEstimation {
     float pitch{0.0f};                ///< Vertical gaze angle in radians when available
@@ -229,7 +229,7 @@ struct ImageUnderstanding {
  * @brief Result variant type to hold any task result
  */
 using Result = std::variant<Classification, Detection, OpenVocabDetection, InstanceSegmentation, OpticalFlow,
-                            VideoClassification, PoseEstimation, DepthEstimation, GaussianSplatting, ImageUnderstanding,
+                            VideoClassification, HumanPose2D, DepthEstimation, GaussianSplatting, ImageUnderstanding,
                             KeypointMatching, GazeEstimation, Monocular3DDetection>;
 
 /**
@@ -255,7 +255,7 @@ enum class TaskType : uint8_t {
     Detection,
     InstanceSegmentation,
     VideoClassification,
-    PoseEstimation,
+    HumanPoseEstimation2D,
     DepthEstimation,
     OpenVocabDetection,
     GaussianSplatting,

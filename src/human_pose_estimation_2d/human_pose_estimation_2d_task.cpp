@@ -1,10 +1,10 @@
-#include "neuriplo/tasks/pose_estimation/pose_estimation_task.hpp"
+#include "neuriplo/tasks/human_pose_estimation_2d/human_pose_estimation_2d_task.hpp"
 
+#include "neuriplo/tasks/human_pose_estimation_2d/edgecrafter_pose_postprocessor.hpp"
+#include "neuriplo/tasks/human_pose_estimation_2d/rfdetr_pose_postprocessor.hpp"
+#include "neuriplo/tasks/human_pose_estimation_2d/vit_pose_postprocessor.hpp"
+#include "neuriplo/tasks/human_pose_estimation_2d/yolo_pose_postprocessor.hpp"
 #include "neuriplo/tasks/object_detection/detection_preprocessor.hpp"
-#include "neuriplo/tasks/pose_estimation/edgecrafter_pose_postprocessor.hpp"
-#include "neuriplo/tasks/pose_estimation/rfdetr_pose_postprocessor.hpp"
-#include "neuriplo/tasks/pose_estimation/vit_pose_postprocessor.hpp"
-#include "neuriplo/tasks/pose_estimation/yolo_pose_postprocessor.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -89,8 +89,8 @@ class ModelInputPosePreprocessStrategy final : public PosePreprocessStrategy {
 
 } // namespace
 
-PoseEstimationTask::PoseEstimationTask(const ModelInfo& model_info, const std::string& model_type,
-                                       float confidence_threshold, float nms_threshold)
+HumanPoseEstimation2DTask::HumanPoseEstimation2DTask(const ModelInfo& model_info, const std::string& model_type,
+                                                     float confidence_threshold, float nms_threshold)
     : TaskInterface(model_info), model_type_(detectModelType(model_type)), model_name_(model_type) {
 
     vision::Size input_size(input_width_, input_height_);
@@ -106,14 +106,14 @@ PoseEstimationTask::PoseEstimationTask(const ModelInfo& model_info, const std::s
     }
 }
 
-PoseEstimationTask::~PoseEstimationTask() = default;
+HumanPoseEstimation2DTask::~HumanPoseEstimation2DTask() = default;
 
-std::vector<std::vector<uint8_t>> PoseEstimationTask::preprocess(const std::vector<vision::Image>& imgs) {
+std::vector<std::vector<uint8_t>> HumanPoseEstimation2DTask::preprocess(const std::vector<vision::Image>& imgs) {
     return preprocess_strategy_->preprocess(imgs);
 }
 
-std::vector<Result> PoseEstimationTask::postprocess(const vision::Size& frame_size,
-                                                    const std::vector<Tensor>& tensors) {
+std::vector<Result> HumanPoseEstimation2DTask::postprocess(const vision::Size& frame_size,
+                                                           const std::vector<Tensor>& tensors) {
 
     vision::Size input_size(input_width_, input_height_);
 
@@ -127,7 +127,7 @@ std::vector<Result> PoseEstimationTask::postprocess(const vision::Size& frame_si
     return results;
 }
 
-PoseEstimationTask::ModelType PoseEstimationTask::detectModelType(const std::string& model_type) {
+HumanPoseEstimation2DTask::ModelType HumanPoseEstimation2DTask::detectModelType(const std::string& model_type) {
     std::string lower_name = model_type;
     std::transform(lower_name.begin(), lower_name.end(), lower_name.begin(),
                    [](unsigned char character) { return static_cast<char>(std::tolower(character)); });
@@ -151,7 +151,8 @@ PoseEstimationTask::ModelType PoseEstimationTask::detectModelType(const std::str
     return ModelType::UNKNOWN;
 }
 
-std::unique_ptr<Preprocessor> PoseEstimationTask::createPreprocessor(ModelType type, const vision::Size& input_size) {
+std::unique_ptr<Preprocessor> HumanPoseEstimation2DTask::createPreprocessor(ModelType type,
+                                                                            const vision::Size& input_size) {
     switch (type) {
     case ModelType::RFDETRPOSE:
         return std::make_unique<RfDetrPreprocessor>(input_size);
@@ -176,8 +177,8 @@ std::unique_ptr<Preprocessor> PoseEstimationTask::createPreprocessor(ModelType t
     }
 }
 
-std::unique_ptr<PosePreprocessStrategy> PoseEstimationTask::createPreprocessStrategy(ModelType type,
-                                                                                     const vision::Size& input_size) {
+std::unique_ptr<PosePreprocessStrategy>
+HumanPoseEstimation2DTask::createPreprocessStrategy(ModelType type, const vision::Size& input_size) {
     auto preprocessor = createPreprocessor(type, input_size);
     if (!preprocessor) {
         return nullptr;
@@ -191,10 +192,10 @@ std::unique_ptr<PosePreprocessStrategy> PoseEstimationTask::createPreprocessStra
     return std::make_unique<SingleInputPosePreprocessStrategy>(std::move(preprocessor));
 }
 
-std::unique_ptr<PosePostprocessor> PoseEstimationTask::createPostprocessor(ModelType type,
-                                                                           const vision::Size& input_size,
-                                                                           float confidence_threshold,
-                                                                           float nms_threshold) {
+std::unique_ptr<PosePostprocessor> HumanPoseEstimation2DTask::createPostprocessor(ModelType type,
+                                                                                  const vision::Size& input_size,
+                                                                                  float confidence_threshold,
+                                                                                  float nms_threshold) {
     switch (type) {
     case ModelType::RFDETRPOSE:
         return std::make_unique<RfDetrPosePostprocessor>(input_size, confidence_threshold,

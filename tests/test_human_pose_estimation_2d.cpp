@@ -1,7 +1,7 @@
-#include "neuriplo/tasks/pose_estimation/pose_estimation_task.hpp"
-#include "neuriplo/tasks/pose_estimation/rfdetr_pose_postprocessor.hpp"
-#include "neuriplo/tasks/pose_estimation/vit_pose_postprocessor.hpp"
-#include "neuriplo/tasks/pose_estimation/yolo_pose_postprocessor.hpp"
+#include "neuriplo/tasks/human_pose_estimation_2d/human_pose_estimation_2d_task.hpp"
+#include "neuriplo/tasks/human_pose_estimation_2d/rfdetr_pose_postprocessor.hpp"
+#include "neuriplo/tasks/human_pose_estimation_2d/vit_pose_postprocessor.hpp"
+#include "neuriplo/tasks/human_pose_estimation_2d/yolo_pose_postprocessor.hpp"
 #include "vision_test_utils.hpp"
 
 #include <cmath>
@@ -45,13 +45,13 @@ TEST(ViTPosePostprocessorTest, BasicPostprocess) {
     EXPECT_NEAR(results[0].keypoints[0].confidence, 1.0f, 0.01f);
 }
 
-TEST(PoseEstimationTaskTest, TaskTypeViTPose) {
+TEST(HumanPoseEstimation2DTaskTest, TaskTypeViTPose) {
     ModelInfo info;
     info.input_shapes = {{1, 3, 256, 192}};
     info.input_formats = {"FORMAT_NCHW"};
 
-    PoseEstimationTask task(info, "vitpose");
-    EXPECT_EQ(task.getTaskType(), TaskType::PoseEstimation);
+    HumanPoseEstimation2DTask task(info, "vitpose");
+    EXPECT_EQ(task.getTaskType(), TaskType::HumanPoseEstimation2D);
 }
 
 // ---------------------------------------------------------------------------
@@ -137,15 +137,15 @@ TEST(YoloPosePostprocessorTest, BboxPopulated) {
 // TaskFactory routing test for YOLO pose
 // ---------------------------------------------------------------------------
 
-TEST(PoseEstimationTaskTest, TaskTypeYoloPose) {
+TEST(HumanPoseEstimation2DTaskTest, TaskTypeYoloPose) {
     ModelInfo info;
     info.input_shapes = {{1, 3, 640, 640}};
     info.input_formats = {"FORMAT_NCHW"};
 
     // Various YOLO pose name variants
     for (const auto& name : {"yolov8pose", "yolov5pose", "yolov11pose", "yolo26pose"}) {
-        PoseEstimationTask task(info, name);
-        EXPECT_EQ(task.getTaskType(), TaskType::PoseEstimation) << "Failed for: " << name;
+        HumanPoseEstimation2DTask task(info, name);
+        EXPECT_EQ(task.getTaskType(), TaskType::HumanPoseEstimation2D) << "Failed for: " << name;
     }
 }
 
@@ -296,14 +296,14 @@ TEST(RfDetrPosePostprocessorTest, EmptyTensorReturnsEmpty) {
 // TaskFactory routing test for RF-DETR pose
 // ---------------------------------------------------------------------------
 
-TEST(PoseEstimationTaskTest, TaskTypeRfDetrPose) {
+TEST(HumanPoseEstimation2DTaskTest, TaskTypeRfDetrPose) {
     ModelInfo info;
     info.input_shapes = {{1, 3, 640, 640}};
     info.input_formats = {"FORMAT_NCHW"};
 
     for (const auto& name : {"rfdetrpose", "rfdetrkeypoint", "rfdetr+kpt", "rfdetr_pose"}) {
-        PoseEstimationTask task(info, name);
-        EXPECT_EQ(task.getTaskType(), TaskType::PoseEstimation) << "Failed for: " << name;
+        HumanPoseEstimation2DTask task(info, name);
+        EXPECT_EQ(task.getTaskType(), TaskType::HumanPoseEstimation2D) << "Failed for: " << name;
     }
 }
 
@@ -335,10 +335,10 @@ TEST(YoloPosePostprocessorTest, Yolo26EndToEndClassZeroIsNotConfidence) {
     ModelInfo info;
     info.addInput("images", {1, 3, 640, 640});
     info.addOutput("output0", {1, anchors, channels});
-    PoseEstimationTask task(info, "yolo26pose");
+    HumanPoseEstimation2DTask task(info, "yolo26pose");
     const auto results = task.postprocess(Size(640, 640), {Tensor(data, {1, anchors, channels})});
     ASSERT_EQ(results.size(), 1u);
-    EXPECT_FLOAT_EQ(std::get<PoseEstimation>(results[0]).score, 0.9f);
+    EXPECT_FLOAT_EQ(std::get<HumanPose2D>(results[0]).score, 0.9f);
 }
 
 TEST(YoloPosePostprocessorTest, Yolo26AlsoAcceptsLegacyExportHead) {

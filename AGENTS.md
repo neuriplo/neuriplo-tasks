@@ -210,7 +210,7 @@ task headers are needed by consumers.
 | Classification        | `ClassificationTask`         | `TorchvisionPostprocessor`, `VitPostprocessor`, `TensorflowPostprocessor`, `DefaultClassificationPostprocessor` |
 | Video Classification  | `VideoClassificationTask`    | `VideoClassificationPostprocessor`                                    |
 | Optical Flow          | `OpticalFlowTask`            | `RaftPostprocessor`                                                   |
-| Pose Estimation       | `PoseEstimationTask`         | `VitPosePostprocessor`, `YoloPosePostprocessor`, `RfDetrPosePostprocessor`, `EdgeCrafterPosePostprocessor` |
+| Pose Estimation       | `HumanPoseEstimation2DTask`         | `VitPosePostprocessor`, `YoloPosePostprocessor`, `RfDetrPosePostprocessor`, `EdgeCrafterPosePostprocessor` |
 | Depth Estimation      | `DepthEstimationTask`        | `DepthAnythingV2Postprocessor`, `YoloDepthPostprocessor`               |
 | Open-Vocabulary Detection | `OpenVocabDetectionTask` | `OwlV2Postprocessor`, `GroundingDinoPostprocessor`                    |
 | Gaussian Splatting    | `GaussianSplattingTask`      | `LgmPostprocessor`                                                    |
@@ -235,10 +235,10 @@ in `taskDescriptors()` are checked in order (first match wins):
 
 1. Segmentation before generic YOLO: `"yoloseg"`, `"yolov10seg"`, `"yolo26seg"`, `"rfdetrseg"`, `yolo*seg*` → `InstanceSegmentationTask`
 1b. EdgeCrafter segmentation: `ecseg*`, `edgecrafter*`+`seg` → `InstanceSegmentationTask` (with `EdgeCrafterSegmentationPostprocessor`)
-2. RF-DETR pose: `rfdetr*`+(`pose`|`keypoint`|`kpt`) → `PoseEstimationTask` (with `RfDetrPosePostprocessor`)
-2b. YOLO pose: `yolo*pose*` → `PoseEstimationTask` (with `YoloPosePostprocessor`)
-2c. EdgeCrafter pose: `ecpose*`, `edgecrafter*`+`pose` → `PoseEstimationTask` (with `EdgeCrafterPosePostprocessor`)
-2d. `"vitpose"` → `PoseEstimationTask` (with `VitPosePostprocessor`)
+2. RF-DETR pose: `rfdetr*`+(`pose`|`keypoint`|`kpt`) → `HumanPoseEstimation2DTask` (with `RfDetrPosePostprocessor`)
+2b. YOLO pose: `yolo*pose*` → `HumanPoseEstimation2DTask` (with `YoloPosePostprocessor`)
+2c. EdgeCrafter pose: `ecpose*`, `edgecrafter*`+`pose` → `HumanPoseEstimation2DTask` (with `EdgeCrafterPosePostprocessor`)
+2d. `"vitpose"` → `HumanPoseEstimation2DTask` (with `VitPosePostprocessor`)
 3. YOLO depth: `yolo*depth*` → `DepthEstimationTask` (with `YoloDepthPostprocessor`)
 4. YOLO prefix: any `yolo*` → `ObjectDetectionTask`
 4b. EdgeCrafter detection: `ecdet*`, `edgecrafter*` → `ObjectDetectionTask` (with `EdgeCrafterPostprocessor`)

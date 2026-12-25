@@ -1,6 +1,6 @@
 #pragma once
 
-#include "neuriplo/tasks/pose_estimation/pose_postprocessor.hpp"
+#include "neuriplo/tasks/human_pose_estimation_2d/pose_postprocessor.hpp"
 
 #include <string>
 #include <vector>
@@ -12,8 +12,8 @@ class EdgeCrafterPosePostprocessor : public PosePostprocessor {
     EdgeCrafterPosePostprocessor(float confidence_threshold, float keypoint_threshold,
                                  const std::vector<std::string>& output_names = {});
 
-    std::vector<PoseEstimation> postprocess(const std::vector<Tensor>& tensors, const Size& original_size,
-                                            const Size& input_size) override;
+    std::vector<HumanPose2D> postprocess(const std::vector<Tensor>& tensors, const Size& original_size,
+                                         const Size& input_size) override;
 
   private:
     float confidence_threshold_;
@@ -23,7 +23,7 @@ class EdgeCrafterPosePostprocessor : public PosePostprocessor {
     int labels_idx_{0};
 
     void findOutputIndices(const std::vector<std::string>& output_names);
-    void deriveBboxFromKeypoints(PoseEstimation& pose) const;
+    void deriveBboxFromKeypoints(HumanPose2D& pose) const;
 };
 
 } // namespace neuriplo_tasks

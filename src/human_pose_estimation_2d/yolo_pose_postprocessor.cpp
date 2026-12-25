@@ -1,4 +1,4 @@
-#include "neuriplo/tasks/pose_estimation/yolo_pose_postprocessor.hpp"
+#include "neuriplo/tasks/human_pose_estimation_2d/yolo_pose_postprocessor.hpp"
 
 #include "image_ops.hpp"
 #include "neuriplo/tasks/core/tensor_utils.hpp"
@@ -53,7 +53,7 @@ vision::Point2f YoloPosePostprocessor::scaleKptToOriginal(float kx, float ky, co
     return vision::Point2f(x, y);
 }
 
-void YoloPosePostprocessor::applyNMS(std::vector<PoseEstimation>& poses) const {
+void YoloPosePostprocessor::applyNMS(std::vector<HumanPose2D>& poses) const {
     if (poses.empty())
         return;
 
@@ -65,7 +65,7 @@ void YoloPosePostprocessor::applyNMS(std::vector<PoseEstimation>& poses) const {
 
     auto keep_indices = image_ops::nms(det_boxes, nms_threshold_);
 
-    std::vector<PoseEstimation> filtered;
+    std::vector<HumanPose2D> filtered;
     filtered.reserve(keep_indices.size());
     for (int idx : keep_indices) {
         filtered.push_back(poses[static_cast<size_t>(idx)]);
@@ -73,9 +73,9 @@ void YoloPosePostprocessor::applyNMS(std::vector<PoseEstimation>& poses) const {
     poses = std::move(filtered);
 }
 
-std::vector<PoseEstimation> YoloPosePostprocessor::postprocess(const std::vector<Tensor>& tensors,
-                                                               const vision::Size& original_size,
-                                                               const vision::Size& /*input_size*/) {
+std::vector<HumanPose2D> YoloPosePostprocessor::postprocess(const std::vector<Tensor>& tensors,
+                                                            const vision::Size& original_size,
+                                                            const vision::Size& /*input_size*/) {
     if (tensors.empty())
         return {};
 
@@ -116,7 +116,7 @@ std::vector<PoseEstimation> YoloPosePostprocessor::postprocess(const std::vector
         return {}; // Unrecognized channel layout
     }
 
-    std::vector<PoseEstimation> poses;
+    std::vector<HumanPose2D> poses;
 
     for (int b = 0; b < batch; ++b) {
         const size_t batch_offset = static_cast<size_t>(b) * batch_stride;
@@ -155,7 +155,7 @@ std::vector<PoseEstimation> YoloPosePostprocessor::postprocess(const std::vector
                 h = tensorElementToFloat(data[batch_offset + static_cast<size_t>(3 * anchors + i)]);
             }
 
-            PoseEstimation pose;
+            HumanPose2D pose;
             pose.score = conf;
             if (end_to_end) {
                 // End-to-end rows contain xyxy, score, class_id, keypoints.

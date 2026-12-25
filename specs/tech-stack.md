@@ -47,7 +47,7 @@ CI runs `ON`), `SANITIZERS` (`OFF`, ASan + UBSan).
 | `specs/` | This constitution and the dated feature packets |
 
 Domains: `object_detection`, `instance_segmentation`, `classification`,
-`video_classification`, `pose_estimation`, `depth_estimation`, `optical_flow`,
+`video_classification`, `human_pose_estimation_2d`, `depth_estimation`, `optical_flow`,
 `open_vocab_detection`, `gaussian_splatting`, `image_understanding`, `core`.
 
 ## The two contracts that must not break

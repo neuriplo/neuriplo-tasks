@@ -26,8 +26,8 @@ std::string resultTypeName(const Result& result) {
             return "optical_flow";
         } else if constexpr (std::is_same_v<T, VideoClassification>) {
             return "video_classification";
-        } else if constexpr (std::is_same_v<T, PoseEstimation>) {
-            return "pose_estimation";
+        } else if constexpr (std::is_same_v<T, HumanPose2D>) {
+            return "human_pose_estimation_2d";
         } else if constexpr (std::is_same_v<T, DepthEstimation>) {
             return "depth_estimation";
         } else if constexpr (std::is_same_v<T, GaussianSplatting>) {
@@ -323,14 +323,14 @@ TEST_F(ResultTypesTest, ResultVariantHoldsKeypointMatching) {
 TEST_F(ResultTypesTest, VisitResultAcceptsEveryResultAlternative) {
     const std::vector<Result> results = {
         Classification{},      Detection{},      OpenVocabDetection{},   InstanceSegmentation{}, OpticalFlow{},
-        VideoClassification{}, PoseEstimation{}, DepthEstimation{},      GaussianSplatting{},    ImageUnderstanding{},
+        VideoClassification{}, HumanPose2D{},    DepthEstimation{},      GaussianSplatting{},    ImageUnderstanding{},
         KeypointMatching{},    GazeEstimation{}, Monocular3DDetection{},
     };
     const std::vector<std::string> expected = {
-        "classification",         "detection",         "open_vocab_detection",
-        "instance_segmentation",  "optical_flow",      "video_classification",
-        "pose_estimation",        "depth_estimation",  "gaussian_splatting",
-        "image_understanding",    "keypoint_matching", "gaze_estimation",
+        "classification",           "detection",         "open_vocab_detection",
+        "instance_segmentation",    "optical_flow",      "video_classification",
+        "human_pose_estimation_2d", "depth_estimation",  "gaussian_splatting",
+        "image_understanding",      "keypoint_matching", "gaze_estimation",
         "monocular_3d_detection",
     };
 
@@ -359,7 +359,7 @@ TEST_F(ResultTypesTest, TaskTypeEnumValues) {
     EXPECT_EQ(static_cast<int>(TaskType::Detection), 2);
     EXPECT_EQ(static_cast<int>(TaskType::InstanceSegmentation), 3);
     EXPECT_EQ(static_cast<int>(TaskType::VideoClassification), 4);
-    EXPECT_EQ(static_cast<int>(TaskType::PoseEstimation), 5);
+    EXPECT_EQ(static_cast<int>(TaskType::HumanPoseEstimation2D), 5);
     EXPECT_EQ(static_cast<int>(TaskType::DepthEstimation), 6);
     EXPECT_EQ(static_cast<int>(TaskType::OpenVocabDetection), 7);
     EXPECT_EQ(static_cast<int>(TaskType::KeypointMatching), 10);
@@ -384,5 +384,5 @@ TEST_F(ResultTypesTest, MonocularCuboidIsSeparateFromHumanPose) {
     EXPECT_EQ(result.projected_corners.size(), 8U);
     EXPECT_EQ(result.class_id, -1);
     EXPECT_FLOAT_EQ(result.geometry_confidence, 0.0f);
-    EXPECT_FALSE((std::is_same_v<Monocular3DDetection, PoseEstimation>));
+    EXPECT_FALSE((std::is_same_v<Monocular3DDetection, HumanPose2D>));
 }

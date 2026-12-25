@@ -211,7 +211,7 @@ See [export/README.md](../export/README.md) for the export tree and batch-axis p
 ## Verification in this repo
 
 ```bash
-ctest --test-dir build --output-on-failure -R 'Batch|classification_batch|object_detection_batch|depth_estimation_batch|pose_estimation_batch'
+ctest --test-dir build --output-on-failure -R 'Batch|classification_batch|object_detection_batch|depth_estimation_batch|human_pose_estimation_2d_batch'
 ```
 
 Key tests: `test_batch_integration`, `test_batch_preprocess`, `test_batch_postprocess`,

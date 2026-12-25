@@ -1,6 +1,6 @@
 #include "neuriplo/tasks/core/batch_postprocess.hpp"
 #include "neuriplo/tasks/core/task_factory.hpp"
-#include "neuriplo/tasks/pose_estimation/vit_pose_postprocessor.hpp"
+#include "neuriplo/tasks/human_pose_estimation_2d/vit_pose_postprocessor.hpp"
 #include "vision_test_utils.hpp"
 
 #include <gtest/gtest.h>
@@ -31,7 +31,7 @@ Tensor makeHeatmapTensor(int batch, int joints, int heatmap_h, int heatmap_w, in
 
 } // namespace
 
-TEST(PoseEstimationBatchTest, ViTPosePostprocessorSplitsBatch) {
+TEST(HumanPoseEstimation2DBatchTest, ViTPosePostprocessorSplitsBatch) {
     ViTPosePostprocessor processor;
 
     const int joints = 17;
@@ -48,7 +48,7 @@ TEST(PoseEstimationBatchTest, ViTPosePostprocessorSplitsBatch) {
     EXPECT_NEAR(poses[1].keypoints[0].y, 12.0f * frame_size.height / heatmap_h, 0.1f);
 }
 
-TEST(PoseEstimationBatchTest, TaskPostprocessBatchSizeTwo) {
+TEST(HumanPoseEstimation2DBatchTest, TaskPostprocessBatchSizeTwo) {
     auto task = TaskFactory::createTaskInstance("vitpose", vitPoseModelInfo());
     ASSERT_NE(task, nullptr);
 
@@ -58,10 +58,10 @@ TEST(PoseEstimationBatchTest, TaskPostprocessBatchSizeTwo) {
     const auto results = task->postprocess(neuriplo_tasks::Size(192, 256), tensors);
 
     ASSERT_EQ(results.size(), 2u);
-    ASSERT_TRUE(std::holds_alternative<PoseEstimation>(results[0]));
+    ASSERT_TRUE(std::holds_alternative<HumanPose2D>(results[0]));
 }
 
-TEST(PoseEstimationBatchTest, BatchPostprocessMatchesBatchSize) {
+TEST(HumanPoseEstimation2DBatchTest, BatchPostprocessMatchesBatchSize) {
     auto task = TaskFactory::createTaskInstance("vitpose", vitPoseModelInfo());
     ASSERT_NE(task, nullptr);
 

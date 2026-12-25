@@ -19,10 +19,10 @@ class PosePostprocessor {
      * @param tensors Inference output tensors
      * @param original_size Original image size
      * @param input_size Network input size
-     * @return Vector of PoseEstimation results
+     * @return Vector of HumanPose2D results
      */
-    virtual std::vector<PoseEstimation> postprocess(const std::vector<Tensor>& tensors, const Size& original_size,
-                                                    const Size& input_size) = 0;
+    virtual std::vector<HumanPose2D> postprocess(const std::vector<Tensor>& tensors, const Size& original_size,
+                                                 const Size& input_size) = 0;
 };
 
 } // namespace neuriplo_tasks

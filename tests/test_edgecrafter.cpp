@@ -1,12 +1,12 @@
 #include "neuriplo/tasks/core/model_info.hpp"
 #include "neuriplo/tasks/core/task_config.hpp"
 #include "neuriplo/tasks/core/task_factory.hpp"
+#include "neuriplo/tasks/human_pose_estimation_2d/edgecrafter_pose_postprocessor.hpp"
+#include "neuriplo/tasks/human_pose_estimation_2d/human_pose_estimation_2d_task.hpp"
 #include "neuriplo/tasks/instance_segmentation/edgecrafter_segmentation_postprocessor.hpp"
 #include "neuriplo/tasks/instance_segmentation/instance_segmentation_task.hpp"
 #include "neuriplo/tasks/object_detection/edgecrafter_postprocessor.hpp"
 #include "neuriplo/tasks/object_detection/object_detection_task.hpp"
-#include "neuriplo/tasks/pose_estimation/edgecrafter_pose_postprocessor.hpp"
-#include "neuriplo/tasks/pose_estimation/pose_estimation_task.hpp"
 #include "vision_test_utils.hpp"
 
 #include <array>
@@ -259,7 +259,7 @@ TEST(EdgeCrafterPoseTest, LabelOffsetApplied) {
 
     auto poses = pp.postprocess(tensors, neuriplo_tasks::Size(640, 480), neuriplo_tasks::Size(640, 640));
     ASSERT_EQ(poses.size(), 1u);
-    // With label offset -1, person (label 1) should NOT have class_id field on PoseEstimation
+    // With label offset -1, person (label 1) should NOT have class_id field on HumanPose2D
     // but we verify the bbox was derived correctly
 }
 
@@ -403,16 +403,16 @@ TEST(EdgeCrafterInstanceSegmentationTaskTest, PreprocessReturnsTwoOutputs) {
 
 TEST(EdgeCrafterPoseTaskTest, TaskType) {
     auto info = createPoseModelInfo();
-    PoseEstimationTask task(info, "ecpose");
-    EXPECT_EQ(task.getTaskType(), TaskType::PoseEstimation);
+    HumanPoseEstimation2DTask task(info, "ecpose");
+    EXPECT_EQ(task.getTaskType(), TaskType::HumanPoseEstimation2D);
 
-    PoseEstimationTask task2(info, "ecpose_s");
-    EXPECT_EQ(task2.getTaskType(), TaskType::PoseEstimation);
+    HumanPoseEstimation2DTask task2(info, "ecpose_s");
+    EXPECT_EQ(task2.getTaskType(), TaskType::HumanPoseEstimation2D);
 }
 
 TEST(EdgeCrafterPoseTaskTest, PreprocessReturnsTwoOutputs) {
     auto info = createPoseModelInfo();
-    PoseEstimationTask task(info, "ecpose_s");
+    HumanPoseEstimation2DTask task(info, "ecpose_s");
     neuriplo_tasks::Image img = neuriplo_tasks::vision_test::makeImage(640, 480, 3, 0);
     auto outputs = task.preprocess({img});
     ASSERT_EQ(outputs.size(), 2u);
@@ -454,6 +454,6 @@ TEST(EdgeCrafterFactoryRoutingTest, PoseModels) {
     for (const auto& type : types) {
         auto task = TaskFactory::createTaskInstance(type, info);
         ASSERT_NE(task, nullptr) << "Failed to create task for type: " << type;
-        EXPECT_EQ(task->getTaskType(), TaskType::PoseEstimation) << "Wrong task type for: " << type;
+        EXPECT_EQ(task->getTaskType(), TaskType::HumanPoseEstimation2D) << "Wrong task type for: " << type;
     }
 }

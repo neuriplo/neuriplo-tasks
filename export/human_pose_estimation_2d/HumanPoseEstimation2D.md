@@ -1,4 +1,4 @@
-# Pose Estimation Export
+# 2D Human Pose Estimation Export
 
 Export tools for pose estimation models to ONNX format.
 
@@ -32,7 +32,7 @@ The 51 keypoint channels are laid out as `kpt_x, kpt_y, kpt_conf` × 17.
 ### Quick Export (Ultralytics — YOLOv8 / YOLO11 / YOLO26)
 
 ```bash
-cd export/pose_estimation/yolo_pose
+cd export/human_pose_estimation_2d/yolo_pose
 
 # Download weights and export
 python export.py --model yolov8n-pose --download-weights --format onnx
@@ -131,10 +131,10 @@ ViTPose is a **top-down** pose estimator: it requires a person bounding box from
 
 ```bash
 # Default export
-python export/pose_estimation/vitpose/export_vitpose_to_onnx.py
+python export/human_pose_estimation_2d/vitpose/export_vitpose_to_onnx.py
 
 # Custom model and settings
-python export/pose_estimation/vitpose/export_vitpose_to_onnx.py \
+python export/human_pose_estimation_2d/vitpose/export_vitpose_to_onnx.py \
     --model usyd-community/vitpose-base-simple \
     --output vitpose.onnx \
     --image-height 256 \

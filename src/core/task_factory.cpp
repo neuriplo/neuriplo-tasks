@@ -5,6 +5,7 @@
 #include "neuriplo/tasks/depth_estimation/depth_estimation_task.hpp"
 #include "neuriplo/tasks/gaussian_splatting/gaussian_splatting_task.hpp"
 #include "neuriplo/tasks/gaze_estimation/gaze_estimation_task.hpp"
+#include "neuriplo/tasks/human_pose_estimation_2d/human_pose_estimation_2d_task.hpp"
 #include "neuriplo/tasks/image_understanding/image_understanding_task.hpp"
 #include "neuriplo/tasks/instance_segmentation/instance_segmentation_task.hpp"
 #include "neuriplo/tasks/instance_segmentation/segmentation_postprocessor.hpp"
@@ -14,7 +15,6 @@
 #include "neuriplo/tasks/open_vocab_detection/open_vocab_detection_task.hpp"
 #include "neuriplo/tasks/optical_flow/optical_flow_postprocessor.hpp"
 #include "neuriplo/tasks/optical_flow/optical_flow_task.hpp"
-#include "neuriplo/tasks/pose_estimation/pose_estimation_task.hpp"
 #include "neuriplo/tasks/video_classification/video_classification_task.hpp"
 
 #include <algorithm>
@@ -34,7 +34,7 @@ using TaskCreator = std::function<std::unique_ptr<TaskInterface>(const std::stri
 enum class TaskFamily : uint8_t {
     Detection,
     InstanceSegmentation,
-    PoseEstimation,
+    HumanPoseEstimation2D,
     OpenVocabDetection,
     Classification,
     DepthEstimation,
@@ -71,8 +71,8 @@ std::unique_ptr<TaskInterface> createSegmentationTask([[maybe_unused]] const std
 std::unique_ptr<TaskInterface> createPoseTask([[maybe_unused]] const std::string& model_type,
                                               const std::string& normalized, const ModelInfo& model_info,
                                               const TaskConfig& config) {
-    return std::make_unique<PoseEstimationTask>(model_info, normalized, config.confidence_threshold,
-                                                config.nms_threshold);
+    return std::make_unique<HumanPoseEstimation2DTask>(model_info, normalized, config.confidence_threshold,
+                                                       config.nms_threshold);
 }
 
 std::unique_ptr<TaskInterface> createDetectionTask([[maybe_unused]] const std::string& model_type,
@@ -108,19 +108,19 @@ const std::vector<TaskDescriptor>& taskDescriptors() {
          [](const std::string& normalized) { return startsWith(normalized, "ecseg"); }, createSegmentationTask},
 
         // Pose before generic YOLO / EdgeCrafter detection.
-        {"RfDetrPose", TaskFamily::PoseEstimation,
+        {"RfDetrPose", TaskFamily::HumanPoseEstimation2D,
          [](const std::string& normalized) {
              return startsWith(normalized, "rfdetr") &&
                     (contains(normalized, "pose") || contains(normalized, "keypoint") || contains(normalized, "kpt"));
          },
          createPoseTask},
-        {"YoloPose", TaskFamily::PoseEstimation,
+        {"YoloPose", TaskFamily::HumanPoseEstimation2D,
          [](const std::string& normalized) { return startsWith(normalized, "yolo") && contains(normalized, "pose"); },
          createPoseTask},
-        {"EdgeCrafterPose", TaskFamily::PoseEstimation,
+        {"EdgeCrafterPose", TaskFamily::HumanPoseEstimation2D,
          [](const std::string& normalized) { return startsWith(normalized, "ecpose"); }, createPoseTask},
-        {"VitPose", TaskFamily::PoseEstimation, [](const std::string& normalized) { return normalized == "vitpose"; },
-         createPoseTask},
+        {"VitPose", TaskFamily::HumanPoseEstimation2D,
+         [](const std::string& normalized) { return normalized == "vitpose"; }, createPoseTask},
 
         // YOLO depth before generic YOLO detection.
         {"YoloDepthEstimation", TaskFamily::DepthEstimation,

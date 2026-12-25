@@ -22,7 +22,7 @@ void validateBatchSize(int batch_size, const ModelInfo& model_info) {
 }
 
 [[nodiscard]] bool trustsTensorBatchCount(TaskType task_type) noexcept {
-    return task_type == TaskType::DepthEstimation || task_type == TaskType::PoseEstimation;
+    return task_type == TaskType::DepthEstimation || task_type == TaskType::HumanPoseEstimation2D;
 }
 
 [[nodiscard]] bool allowsVariableResultCount(TaskType task_type) noexcept {

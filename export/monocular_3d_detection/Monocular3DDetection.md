@@ -2,7 +2,7 @@
 
 Export tools for UrbanOmniDetect-style monocular 3D cuboid models to ONNX format.
 
-Monocular 3D object detection estimates an object's 3D extent from a single image, represented here as a projected 3D cuboid (eight 2D corners) plus a 2D box. It is intentionally separate from `PoseEstimation`, which is 2D human skeletal keypoints — see [pose task scope](../../docs/pose_estimation_scope.md). The eight points are rigid-object geometry (not human joints), so they live in `Monocular3DDetection`, not `PoseEstimation`.
+Monocular 3D object detection estimates an object's 3D extent from a single image, represented here as a projected 3D cuboid (eight 2D corners) plus a 2D box. It is intentionally separate from `HumanPoseEstimation2D`, which is 2D human skeletal keypoints — see [pose task scope](../../docs/human_pose_estimation_2d_scope.md). The eight points are rigid-object geometry (not human joints), so they live in `Monocular3DDetection`, not `HumanPoseEstimation2D`.
 
 The reference models are [UrbanOmniDetect](https://github.com/mkturkcan/urbanomnidetect) (v1, CVPR 2026 DriveX workshop) and [UrbanOmniDetect-2](https://huggingface.co/mehmetkeremturkcan/UrbanOmniDetect-2) (YOLO26 hybrid): calibration-free detectors that emit the eight projected cuboid corners as a YOLO-pose-style keypoint head, with no camera intrinsics at inference time.
 

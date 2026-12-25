@@ -16,7 +16,7 @@ A set of framework-agnostic computer vision algorithms including common pre-proc
 - **Video Classification**: VideoMAE, ViViT, TimeSformer, V-JEPA 2, VideoPrism, PE Video (fixed-vocabulary export)
 - **Optical Flow**: RAFT
 - **Keypoint Matching**: SuperGlue, LightGlue and FlexGlue (image pair → matched keypoints, decoded); MatchAnything routed, decoder pending a verified ONNX contract
-- **Pose Estimation (2D Human Pose)**: YOLO pose (v5/v8/v11/v26), ViTPose, EdgeCrafter, RF-DETR keypoint pose
+- **2D Human Pose Estimation**: YOLO pose (v5/v8/v11/v26), ViTPose, EdgeCrafter, RF-DETR keypoint pose
 - **Monocular 3D Detection**: UrbanOmniDetect-style projected cuboids (single YOLO-pose tensor: 2D box + 8 projected corners, verified against a real export)
 - **Gaze Estimation**: ETH-XGaze-style appearance-based gaze (pitch/yaw radians or 3D vector, ImageNet 224 face crop)
 - **Depth Estimation**: Depth Anything V2, Depth Anything 3 (relative depth), YOLO26 Depth
@@ -299,7 +299,7 @@ One image pair per call — `getRequiredFrames()` returns 2. Results are `Keypoi
 
 For export and verification details, see [export/keypoint_matching/README.md](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/keypoint_matching/README.md).
 
-**Pose Estimation (2D Human Pose):**
+**2D Human Pose Estimation:**
 - `"yolov8pose"`, `"yolov8-pose"` - YOLOv8 pose (single-stage, returns bbox + keypoints)
 - `"yolo11pose"`, `"yolo11-pose"` - YOLO11 pose
 - `"yolo26pose"`, `"yolo26-pose"` - YOLO26 pose
@@ -308,7 +308,7 @@ For export and verification details, see [export/keypoint_matching/README.md](ht
 - `"vitpose"` - ViTPose (top-down, heatmap-based)
 - `"ecpose"` - EdgeCrafter pose estimation (any string starting with `ecpose`, or `edgecrafter` and containing `pose`)
 
-For EdgeCrafter pose-estimation export details, see [export/pose_estimation/edgecrafter/README.md](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/pose_estimation/edgecrafter/README.md).
+For EdgeCrafter pose-estimation export details, see [export/human_pose_estimation_2d/edgecrafter/README.md](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/human_pose_estimation_2d/edgecrafter/README.md).
 
 RF-DETR keypoint models output per-keypoint visibility and 2×2 pixel covariance (decoded from Cholesky L via the ONNX `log_l11`, `l21`, `log_l22` channels). Keypoints are filtered by an uncertainty-weighted score fusion that discounts high-covariance predictions.
 
