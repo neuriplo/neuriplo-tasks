@@ -2,7 +2,7 @@
 
 Export tools for appearance-based gaze estimation models to ONNX format.
 
-Gaze estimation predicts the visual gaze direction of a person from eye or facial appearance. This task is **distinct from 2D human pose estimation**: in `neuriplo-tasks`, **Pose Estimation means 2D human skeletal keypoint estimation**, while gaze describes **where a person's eyes are directed**. It should not be interpreted as 3D object pose, 6-DoF pose, head pose, or human skeletal pose.
+Gaze estimation predicts the visual gaze direction of a person from eye or facial appearance. This task is **distinct from 2D human pose estimation**: in `neuriplo-tasks`, `HumanPoseEstimation2D` means 2D human skeletal keypoint estimation (see [2D human pose task scope](../../docs/human_pose_estimation_2d_scope.md)), while gaze describes **where a person's eyes are directed**. It should not be interpreted as 3D object pose, 6-DoF pose, head pose, or human skeletal pose.
 
 ## Supported Models
 

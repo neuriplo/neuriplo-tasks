@@ -1,8 +1,8 @@
 # 2D Human Pose Estimation Task Scope
 
-The `HumanPoseEstimation2D` task in `neuriplo-tasks` is specifically for **2D human pose estimation**.
+The `HumanPoseEstimation2D` task in `neuriplo-tasks` is specifically for **2D human pose estimation**. It returns `HumanPose2D` results.
 
-It represents human anatomical keypoints projected in image coordinates, for example COCO-style joints such as shoulders, elbows, wrists, hips, knees, and ankles. Detection-based pose models may additionally provide a 2D bounding box around the person.
+Each `HumanPose2D` result represents human anatomical keypoints projected in image coordinates, for example COCO-style joints such as shoulders, elbows, wrists, hips, knees, and ankles. Detection-based pose models may additionally provide a 2D bounding box around the person.
 
 Supported model families in this category include YOLO pose, ViTPose, EdgeCrafter pose, and RF-DETR keypoint pose.
 

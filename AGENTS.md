@@ -210,7 +210,7 @@ task headers are needed by consumers.
 | Classification        | `ClassificationTask`         | `TorchvisionPostprocessor`, `VitPostprocessor`, `TensorflowPostprocessor`, `DefaultClassificationPostprocessor` |
 | Video Classification  | `VideoClassificationTask`    | `VideoClassificationPostprocessor`                                    |
 | Optical Flow          | `OpticalFlowTask`            | `RaftPostprocessor`                                                   |
-| Pose Estimation       | `HumanPoseEstimation2DTask`         | `VitPosePostprocessor`, `YoloPosePostprocessor`, `RfDetrPosePostprocessor`, `EdgeCrafterPosePostprocessor` |
+| 2D Human Pose Estimation | `HumanPoseEstimation2DTask` | `VitPosePostprocessor`, `YoloPosePostprocessor`, `RfDetrPosePostprocessor`, `EdgeCrafterPosePostprocessor` |
 | Depth Estimation      | `DepthEstimationTask`        | `DepthAnythingV2Postprocessor`, `YoloDepthPostprocessor`               |
 | Open-Vocabulary Detection | `OpenVocabDetectionTask` | `OwlV2Postprocessor`, `GroundingDinoPostprocessor`                    |
 | Gaussian Splatting    | `GaussianSplattingTask`      | `LgmPostprocessor`                                                    |

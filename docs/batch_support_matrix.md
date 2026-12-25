@@ -1,7 +1,7 @@
 # Batch support matrix
 
 Hand-maintained audit of built-in `TaskFactory` families. Batch utilities are implemented,
-with domain adoption complete for classification, detection, depth, and pose. Consumer
+with domain adoption complete for classification, detection, depth, and 2D human pose. Consumer
 adoption flow: [batch_processing.md](./batch_processing.md).
 
 ## How to read this table
@@ -30,9 +30,9 @@ adoption flow: [batch_processing.md](./batch_processing.md).
 | Instance segmentation — YOLO | `yoloseg`, `yolo*seg*` | `[N,…]` det + proto heads | No — one buffer per image | **Yes** — per-batch NMS + mask gen via batch proto offset | **Ready** | |
 | Instance segmentation — RF-DETR | `rfdetrseg` | `[N,C,H,W]` | No — one buffer per image | **Yes** — batch loop over `shape[0]` for boxes, labels, masks | **Ready** | |
 | Instance segmentation — EdgeCrafter | `ecseg*`, `edgecrafter*seg*` | Multi-input | **Yes** — stacked image buffers + batched `orig_size` | **Yes** — batch loop over `shape[0]` for scores, boxes, labels, masks | **Ready** | |
-| Pose — YOLO | `yolo*pose*` | `[N,anchors,C]` or `[N,C,anchors]` | No — one buffer per image | **Yes** — batch loop over `shape[0]`; per-batch body NMS | **Ready** | |
-| Pose — ViTPose | `vitpose` | `[N,J,H,W]` heatmaps | No — one buffer per image | **Yes** — one `HumanPose2D` per `shape[0]` | **Ready** | Covered by `tests/test_human_pose_estimation_2d_batch.cpp`. |
-| Pose — EdgeCrafter | `ecpose*`, `edgecrafter*pose*` | Multi-input | **Yes** — stacked image buffers + batched `orig_size` | **Yes** — batch loop over `shape[0]` for scores, keypoints, labels | **Ready** | |
+| 2D Human Pose — YOLO | `yolo*pose*` | `[N,anchors,C]` or `[N,C,anchors]` | No — one buffer per image | **Yes** — batch loop over `shape[0]`; per-batch body NMS | **Ready** | |
+| 2D Human Pose — ViTPose | `vitpose` | `[N,J,H,W]` heatmaps | No — one buffer per image | **Yes** — one `HumanPose2D` per `shape[0]` | **Ready** | Covered by `tests/test_human_pose_estimation_2d_batch.cpp`. |
+| 2D Human Pose — EdgeCrafter | `ecpose*`, `edgecrafter*pose*` | Multi-input | **Yes** — stacked image buffers + batched `orig_size` | **Yes** — batch loop over `shape[0]` for scores, keypoints, labels | **Ready** | |
 | Gaze estimation | `gaze`, `ethxgaze*`, `gazetr*` | `[B,2]` pitch/yaw or `[B,3]` vector | No — one buffer per image | **Yes** — one `GazeEstimation` per batch row | **Ready** | ETH-XGaze/OpenGaze angle convention. |
 | Monocular 3D detection | `urbanomni*`, `monocular3d*`, `mono3d` | `[B,4+nc+8kd,N]` or `[B,N,4+nc+8kd]`(+obj) | No — one buffer per image | **Yes** — batch loop over `shape[0]`; per-slice NMS | **Ready** | kd=2/3 corner values; ground-first order. |
 | Depth estimation | `*depthanythingv2*` | `[N,H,W]` or `[N,1,H,W]` / NCHW | No — one buffer per image | **Yes** — one `DepthEstimation` per batch index | **Ready** | Covered by `tests/test_depth_estimation_batch.cpp`. |
@@ -150,7 +150,7 @@ Tests default `batch_size_ = 1` (`tests/test_task_factory.cpp`, `tests/test_read
 | `tests/test_batch_integration.cpp` | Full round-trip: preprocess N=2 → inference → postprocess, results aligned to batch indices |
 | `tests/test_classification_batch.cpp` | Classification `[N,C]` logits → N top-1 results |
 | `tests/test_depth_estimation_batch.cpp` | Depth `[N,H,W]` / `[N,1,H,W]` → N depth maps |
-| `tests/test_human_pose_estimation_2d_batch.cpp` | ViTPose `[N,J,H,W]` → N pose results |
+| `tests/test_human_pose_estimation_2d_batch.cpp` | ViTPose `[N,J,H,W]` → N `HumanPose2D` results |
 | `tests/test_object_detection_batch.cpp` | YOLO `[N,anchors,cls+4]` → N detection lists, per-slice NMS |
 | `tests/test_yolo_postprocessor.cpp` | `N=1` YOLO decode (baseline) |
 | `tests/test_depth_estimation.cpp` | `N=1` depth map round-trip (baseline) |
@@ -173,9 +173,9 @@ Tests default `batch_size_ = 1` (`tests/test_task_factory.cpp`, `tests/test_read
 | Object detection (RT-DETR standard) | Stacked image buffers + batched `orig_target_sizes` | `RtDetrPostprocessor::postprocessRTDETR` batch loop → N `Detection` lists | — | **Done** |
 | Object detection (EdgeCrafter) | Stacked image buffers + batched `orig_size` | `EdgeCrafterPostprocessor` batch loop → N `Detection` lists | — | **Done** |
 | Depth estimation | `batchPreprocess` → one buffer per image | `batchPostprocess` → N `DepthEstimation` results | `test_depth_estimation_batch.cpp` | **Done** |
-| Pose (ViTPose) | `batchPreprocess` → per-`Mat` buffers | `batchPostprocess` → N `HumanPose2D` results | `test_human_pose_estimation_2d_batch.cpp` | **Done** |
-| Pose (YOLO) | `batchPreprocess` → one buffer per image | `YoloPosePostprocessor` batch loop → N `HumanPose2D` lists | — | **Done** |
-| Pose (EdgeCrafter) | Stacked image buffers + batched `orig_size` | `EdgeCrafterPosePostprocessor` batch loop → N `HumanPose2D` lists | — | **Done** |
+| 2D Human Pose (ViTPose) | `batchPreprocess` → per-`Mat` buffers | `batchPostprocess` → N `HumanPose2D` results | `test_human_pose_estimation_2d_batch.cpp` | **Done** |
+| 2D Human Pose (YOLO) | `batchPreprocess` → one buffer per image | `YoloPosePostprocessor` batch loop → N `HumanPose2D` lists | — | **Done** |
+| 2D Human Pose (EdgeCrafter) | Stacked image buffers + batched `orig_size` | `EdgeCrafterPosePostprocessor` batch loop → N `HumanPose2D` lists | — | **Done** |
 | Gaze estimation | `batchPreprocess` → one buffer per image | `GazePostprocessor` batch loop → N `GazeEstimation` results | — | **Done** |
 | Monocular 3D detection | `batchPreprocess` → one buffer per image | `Monocular3DPostprocessor` batch loop → N `Monocular3DDetection` lists | — | **Done** |
 | Instance segmentation (YOLO) | `batchPreprocess` → one buffer per image | `YoloSegmentationPostprocessor` per-batch NMS + mask gen → N `InstanceSegmentation` lists | — | **Done** |

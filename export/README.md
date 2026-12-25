@@ -25,10 +25,10 @@ export/
 ├── open_vocab_detection/
 │   └── owlv2/              # OWLv2 open-vocabulary detection export
 ├── human_pose_estimation_2d/
-│   ├── yolo_pose/          # YOLO pose export (v5/v8/v11/v26)
-│   ├── vitpose/            # ViTPose pose estimation export
-│   ├── rfdetr/             # RF-DETR keypoint pose estimation export
-│   └── edgecrafter/        # EdgeCrafter pose estimation export
+│   ├── yolo_pose/          # YOLO 2D human pose export (v5/v8/v11/v26)
+│   ├── vitpose/            # ViTPose 2D human pose export
+│   ├── rfdetr/             # RF-DETR keypoint 2D human pose export
+│   └── edgecrafter/        # EdgeCrafter 2D human pose export
 ├── gaze_estimation/
 │   ├── GazeEstimation.md       # Gaze export overview
 │   └── eth_xgaze/              # ETH-XGaze resnet18 export
@@ -157,8 +157,8 @@ Refer to:
 * [YOLO-World (Fixed Vocabulary)](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/detection/yolo_world/README.md)
 * [EdgeCrafter Detection](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/detection/edgecrafter/README.md)
 * [EdgeCrafter Segmentation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/segmentation/edgecrafter/README.md)
-* [RF-DETR Keypoint Pose Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/human_pose_estimation_2d/rfdetr/README.md)
-* [EdgeCrafter Pose Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/human_pose_estimation_2d/edgecrafter/README.md)
+* [RF-DETR Keypoint 2D Human Pose Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/human_pose_estimation_2d/rfdetr/README.md)
+* [EdgeCrafter 2D Human Pose Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/human_pose_estimation_2d/edgecrafter/README.md)
 * [Gaze Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/gaze_estimation/GazeEstimation.md)
 * [Monocular 3D Detection](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/monocular_3d_detection/Monocular3DDetection.md)
 

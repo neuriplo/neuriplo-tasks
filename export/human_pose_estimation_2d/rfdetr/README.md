@@ -1,6 +1,6 @@
-# RF-DETR Keypoint Pose Estimation Model Export
+# RF-DETR Keypoint 2D Human Pose Estimation Model Export
 
-Export an RF-DETR keypoint pose estimation model to ONNX format for use with C++ inference.
+Export an RF-DETR keypoint 2D human pose estimation model to ONNX format for use with C++ inference.
 
 The keypoint models extend the RF-DETR detection architecture with keypoint prediction heads, producing detections, class labels, and keypoint coordinates in a single forward pass.
 

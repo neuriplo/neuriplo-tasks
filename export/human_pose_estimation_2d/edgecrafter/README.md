@@ -1,6 +1,6 @@
-# EdgeCrafter Pose Estimation ONNX Export
+# EdgeCrafter 2D Human Pose Estimation ONNX Export
 
-Export an EdgeCrafter human pose estimation checkpoint to ONNX for use with C++ inference.
+Export an EdgeCrafter 2D human pose estimation checkpoint to ONNX for use with C++ inference.
 
 ## Prerequisites
 

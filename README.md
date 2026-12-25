@@ -24,7 +24,7 @@ A set of framework-agnostic computer vision algorithms including common pre-proc
 - **Gaussian Splatting**: LGM, LGM-mini, GRM (feed-forward image → 3D Gaussians)
 - **Image Understanding (VLM)**: Gemma 4 and compatible vision-language models via llama.cpp (image captioning, visual Q&A)
 - **Unified Task Interface**: Factory pattern for creating task instances with integrated preprocessing and postprocessing
-- **Composite Task Pipelines**: Ordered `Result` stages for multi-task flows such as detection → pose or detection → segmentation
+- **Composite Task Pipelines**: Ordered `Result` stages for multi-task flows such as detection → 2D human pose or detection → segmentation
 - **Unified Tensor Interface**: Simplified API using `Tensor` struct that encapsulates data and shape information
 
 
@@ -180,7 +180,7 @@ batches. `batch_size_` is a consumer hint for the inference request.
 ### Task Pipeline Utilities
 
 `TaskPipeline` composes explicit `Result` stages without hiding inference engine boundaries.
-Use it for workflows such as detection → pose or detection → segmentation after each model
+Use it for workflows such as detection → 2D human pose or detection → segmentation after each model
 has produced its own `Result` vector.
 
 ```cpp

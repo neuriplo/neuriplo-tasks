@@ -1,6 +1,6 @@
 # 2D Human Pose Estimation Export
 
-Export tools for pose estimation models to ONNX format.
+Export tools for 2D human pose estimation models to ONNX format. These models are handled by the `HumanPoseEstimation2D` task and return `HumanPose2D` results.
 
 ## Supported Models
 
