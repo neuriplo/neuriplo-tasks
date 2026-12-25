@@ -102,11 +102,11 @@ set(CORE_SOURCES
     src/open_vocab_detection/owlv2_postprocessor.cpp
     src/open_vocab_detection/bert_tokenizer.cpp
     src/open_vocab_detection/grounding_dino_postprocessor.cpp
-    src/pose_estimation/pose_estimation_task.cpp
-    src/pose_estimation/vit_pose_postprocessor.cpp
-    src/pose_estimation/yolo_pose_postprocessor.cpp
-    src/pose_estimation/edgecrafter_pose_postprocessor.cpp
-    src/pose_estimation/rfdetr_pose_postprocessor.cpp
+    src/human_pose_estimation_2d/human_pose_estimation_2d_task.cpp
+    src/human_pose_estimation_2d/vit_pose_postprocessor.cpp
+    src/human_pose_estimation_2d/yolo_pose_postprocessor.cpp
+    src/human_pose_estimation_2d/edgecrafter_pose_postprocessor.cpp
+    src/human_pose_estimation_2d/rfdetr_pose_postprocessor.cpp
     src/video_classification/video_classification_task.cpp
     src/video_classification/video_classification_preprocessor.cpp
     src/video_classification/video_classification_postprocessor.cpp
@@ -190,12 +190,12 @@ set(CORE_HEADERS
     include/neuriplo/tasks/open_vocab_detection/postprocessor.hpp
     include/neuriplo/tasks/open_vocab_detection/bert_tokenizer.hpp
     include/neuriplo/tasks/open_vocab_detection/grounding_dino_postprocessor.hpp
-    include/neuriplo/tasks/pose_estimation/pose_estimation_task.hpp
-    include/neuriplo/tasks/pose_estimation/pose_postprocessor.hpp
-    include/neuriplo/tasks/pose_estimation/vit_pose_postprocessor.hpp
-    include/neuriplo/tasks/pose_estimation/yolo_pose_postprocessor.hpp
-    include/neuriplo/tasks/pose_estimation/edgecrafter_pose_postprocessor.hpp
-    include/neuriplo/tasks/pose_estimation/rfdetr_pose_postprocessor.hpp
+    include/neuriplo/tasks/human_pose_estimation_2d/human_pose_estimation_2d_task.hpp
+    include/neuriplo/tasks/human_pose_estimation_2d/pose_postprocessor.hpp
+    include/neuriplo/tasks/human_pose_estimation_2d/vit_pose_postprocessor.hpp
+    include/neuriplo/tasks/human_pose_estimation_2d/yolo_pose_postprocessor.hpp
+    include/neuriplo/tasks/human_pose_estimation_2d/edgecrafter_pose_postprocessor.hpp
+    include/neuriplo/tasks/human_pose_estimation_2d/rfdetr_pose_postprocessor.hpp
     include/neuriplo/tasks/video_classification/video_classification_task.hpp
     include/neuriplo/tasks/video_classification/video_classification_preprocessor.hpp
     include/neuriplo/tasks/video_classification/video_classification_postprocessor.hpp

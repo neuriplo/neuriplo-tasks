@@ -21,7 +21,7 @@ std::vector<Result> detectionToPose(const std::vector<Result>& inputs) {
         }
 
         const auto& detection = std::get<Detection>(input);
-        PoseEstimation pose;
+        HumanPose2D pose;
         pose.bbox = detection.bbox;
         pose.score = detection.class_confidence;
         pose.keypoints.push_back(
@@ -83,7 +83,7 @@ TEST(TaskPipelineTest, RunsDetectionToPoseStagesInOrder) {
         std::vector<Result> outputs;
         outputs.reserve(inputs.size());
         for (const auto& input : inputs) {
-            auto pose = std::get<PoseEstimation>(input);
+            auto pose = std::get<HumanPose2D>(input);
             pose.score += 0.1F;
             outputs.emplace_back(std::move(pose));
         }
@@ -94,8 +94,8 @@ TEST(TaskPipelineTest, RunsDetectionToPoseStagesInOrder) {
 
     ASSERT_EQ(order, std::vector<int>({1, 2}));
     ASSERT_EQ(outputs.size(), 1u);
-    ASSERT_TRUE(std::holds_alternative<PoseEstimation>(outputs[0]));
-    const auto& pose = std::get<PoseEstimation>(outputs[0]);
+    ASSERT_TRUE(std::holds_alternative<HumanPose2D>(outputs[0]));
+    const auto& pose = std::get<HumanPose2D>(outputs[0]);
     EXPECT_EQ(pose.bbox, BoundingBox(10, 20, 30, 40));
     EXPECT_NEAR(pose.score, 1.0F, 0.001F);
     ASSERT_EQ(pose.keypoints.size(), 1u);

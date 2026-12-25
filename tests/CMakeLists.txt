@@ -93,8 +93,8 @@ target_link_libraries(test_depth_estimation_batch
     GTest::Main
 )
 
-add_executable(test_pose_estimation_batch test_pose_estimation_batch.cpp)
-target_link_libraries(test_pose_estimation_batch
+add_executable(test_human_pose_estimation_2d_batch test_human_pose_estimation_2d_batch.cpp)
+target_link_libraries(test_human_pose_estimation_2d_batch
     -Wl,--whole-archive neuriplo-tasks -Wl,--no-whole-archive
     GTest::GTest
     GTest::Main
@@ -177,9 +177,9 @@ target_link_libraries(test_video_classification
 )
 
 # Pose estimation tests
-add_executable(test_pose_estimation test_pose_estimation.cpp)
-target_link_whole_archive(test_pose_estimation neuriplo-tasks)
-target_link_libraries(test_pose_estimation
+add_executable(test_human_pose_estimation_2d test_human_pose_estimation_2d.cpp)
+target_link_whole_archive(test_human_pose_estimation_2d neuriplo-tasks)
+target_link_libraries(test_human_pose_estimation_2d
     GTest::GTest
     GTest::Main
 )
@@ -272,7 +272,7 @@ add_test(NAME test_batch_postprocess COMMAND test_batch_postprocess)
 add_test(NAME test_classification_batch COMMAND test_classification_batch)
 add_test(NAME test_object_detection_batch COMMAND test_object_detection_batch)
 add_test(NAME test_depth_estimation_batch COMMAND test_depth_estimation_batch)
-add_test(NAME test_pose_estimation_batch COMMAND test_pose_estimation_batch)
+add_test(NAME test_human_pose_estimation_2d_batch COMMAND test_human_pose_estimation_2d_batch)
 add_test(NAME test_batch_integration COMMAND test_batch_integration)
 add_test(NAME test_task_interface COMMAND test_task_interface)
 add_test(NAME test_task_factory COMMAND test_task_factory)
@@ -287,7 +287,7 @@ add_test(NAME test_concrete_tasks COMMAND test_concrete_tasks)
 add_test(NAME test_optical_flow COMMAND test_optical_flow)
 add_test(NAME test_keypoint_matching COMMAND test_keypoint_matching)
 add_test(NAME test_video_classification COMMAND test_video_classification)
-add_test(NAME test_pose_estimation COMMAND test_pose_estimation)
+add_test(NAME test_human_pose_estimation_2d COMMAND test_human_pose_estimation_2d)
 add_test(NAME test_depth_estimation COMMAND test_depth_estimation)
 add_test(NAME test_open_vocab_detection COMMAND test_open_vocab_detection)
 add_test(NAME test_gaussian_splatting COMMAND test_gaussian_splatting)

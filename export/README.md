@@ -24,11 +24,11 @@ export/
 ├── keypoint_matching/      # SuperGlue / LightGlue / FlexGlue / MatchAnything export guide
 ├── open_vocab_detection/
 │   └── owlv2/              # OWLv2 open-vocabulary detection export
-├── pose_estimation/
-│   ├── yolo_pose/          # YOLO pose export (v5/v8/v11/v26)
-│   ├── vitpose/            # ViTPose pose estimation export
-│   ├── rfdetr/             # RF-DETR keypoint pose estimation export
-│   └── edgecrafter/        # EdgeCrafter pose estimation export
+├── human_pose_estimation_2d/
+│   ├── yolo_pose/          # YOLO 2D human pose export (v5/v8/v11/v26)
+│   ├── vitpose/            # ViTPose 2D human pose export
+│   ├── rfdetr/             # RF-DETR keypoint 2D human pose export
+│   └── edgecrafter/        # EdgeCrafter 2D human pose export
 ├── gaze_estimation/
 │   ├── GazeEstimation.md       # Gaze export overview
 │   └── eth_xgaze/              # ETH-XGaze resnet18 export
@@ -76,13 +76,13 @@ python export/optical_flow/raft/raft_exporter.py --model-type large --format onn
 # export/keypoint_matching/README.md
 
 # Export YOLO pose (YOLOv8/YOLO11/YOLO26)
-python export/pose_estimation/yolo_pose/export.py --model yolov8n-pose.pt --format onnx
+python export/human_pose_estimation_2d/yolo_pose/export.py --model yolov8n-pose.pt --format onnx
 
 # Export ViTPose
-python export/pose_estimation/vitpose/export_vitpose_to_onnx.py
+python export/human_pose_estimation_2d/vitpose/export_vitpose_to_onnx.py
 
 # Export RF-DETR keypoint pose
-python export/pose_estimation/rfdetr/export_keypoint.py --model_type medium
+python export/human_pose_estimation_2d/rfdetr/export_keypoint.py --model_type medium
 
 # Export Depth Anything V2
 python export/depth_estimation/depth_anything_v2/export_depth_anything_v2_to_onnx.py
@@ -149,7 +149,7 @@ Refer to:
 * [Instance Segmentation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/segmentation/InstanceSegmentation.md)
 * [Optical Flow](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/optical_flow/OpticalFlow.md)
 * [Keypoint Matching](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/keypoint_matching/README.md)
-* [Pose Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/pose_estimation/PoseEstimation.md)
+* [2D Human Pose Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/human_pose_estimation_2d/HumanPoseEstimation2D.md)
 * [Depth Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/depth_estimation/DepthEstimation.md)
 * [Open-Vocabulary Detection](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/open_vocab_detection/OWLv2.md)
 * [Video Classification](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/video_classification/VideoClassification.md)
@@ -157,8 +157,8 @@ Refer to:
 * [YOLO-World (Fixed Vocabulary)](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/detection/yolo_world/README.md)
 * [EdgeCrafter Detection](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/detection/edgecrafter/README.md)
 * [EdgeCrafter Segmentation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/segmentation/edgecrafter/README.md)
-* [RF-DETR Keypoint Pose Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/pose_estimation/rfdetr/README.md)
-* [EdgeCrafter Pose Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/pose_estimation/edgecrafter/README.md)
+* [RF-DETR Keypoint 2D Human Pose Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/human_pose_estimation_2d/rfdetr/README.md)
+* [EdgeCrafter 2D Human Pose Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/human_pose_estimation_2d/edgecrafter/README.md)
 * [Gaze Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/gaze_estimation/GazeEstimation.md)
 * [Monocular 3D Detection](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/monocular_3d_detection/Monocular3DDetection.md)
 

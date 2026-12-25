@@ -44,8 +44,8 @@ struct Detection : public Classification {
 struct OpenVocabDetection {
     BoundingBox bbox;     ///< Bounding box
     float score{0.0f};    ///< Detection score
-    int prompt_index{-1}; ///< Index into the runtime prompt list
-    std::string label;    ///< Resolved prompt label
+    int prompt_index{-1}; ///< Index into the runtime prompt list (-1 when unresolved)
+    std::string label;    ///< Resolved prompt label (empty when unresolved)
 
     OpenVocabDetection() = default;
     OpenVocabDetection(const BoundingBox& box, float det_score, int index, std::string prompt_label)
@@ -56,10 +56,10 @@ struct OpenVocabDetection {
  * @brief Instance segmentation result structure (extends Detection)
  */
 struct InstanceSegmentation : public Detection {
-    std::vector<uint8_t> mask_data;            ///< Mask data as a vector
-    int mask_height{0};                        ///< Mask height
-    int mask_width{0};                         ///< Mask width
-    ImageMatrix mask;                          ///< Binary or soft mask
+    std::vector<uint8_t> mask_data;            ///< Optional flat mask bytes (may be empty for some models)
+    int mask_height{0};                        ///< Mask height when populated
+    int mask_width{0};                         ///< Mask width when populated
+    ImageMatrix mask;                          ///< Binary mask (single-channel UInt8, 0/255)
     std::vector<SegmentationPolygon> polygons; ///< Polygon representation, populated when requested
 
     InstanceSegmentation() = default;
@@ -71,9 +71,9 @@ struct InstanceSegmentation : public Detection {
  * @brief Optical flow result structure
  */
 struct OpticalFlow {
-    ImageMatrix flow;             ///< Colored visualization
-    ImageMatrix raw_flow;         ///< Raw flow field (CV_32FC2)
-    float max_displacement{0.0f}; ///< Maximum flow magnitude
+    ImageMatrix flow;             ///< Color-coded flow visualization
+    ImageMatrix raw_flow;         ///< Raw flow field (2-channel Float32: u, v)
+    float max_displacement{0.0f}; ///< Maximum flow magnitude in pixels
 
     OpticalFlow() = default;
 };
@@ -82,8 +82,8 @@ struct OpticalFlow {
  * @brief Video classification result structure (extends Classification)
  */
 struct VideoClassification : public Classification {
-    std::string action_label;        ///< Human-readable action name
-    std::vector<float> frame_scores; ///< Confidence scores per frame
+    std::string action_label;        ///< Optional human-readable action name (may be empty)
+    std::vector<float> frame_scores; ///< Optional per-frame confidence scores (may be empty)
 
     VideoClassification() = default;
 };
@@ -113,7 +113,7 @@ struct KeypointMatch {
 };
 
 /**
- * @brief Keypoint matching result structure (SuperGlue / LightGlue / MatchAnything style)
+ * @brief Keypoint matching result structure (SuperGlue / LightGlue / FlexGlue / MatchAnything style)
  *
  * One entry per processed image pair. Keypoint coordinates and match indices
  * refer to the two original images of the pair, not to the model input
@@ -122,33 +122,33 @@ struct KeypointMatch {
 struct KeypointMatching {
     std::vector<Keypoint> source_keypoints; ///< Keypoints in the first image of the pair
     std::vector<Keypoint> target_keypoints; ///< Keypoints in the second image of the pair
-    std::vector<KeypointMatch> matches;     ///< Mutually matched keypoint pairs
+    std::vector<KeypointMatch> matches;     ///< Matched keypoint pairs
 
     KeypointMatching() = default;
 };
 
 /**
- * @brief Pose estimation result structure
+ * @brief 2D human pose estimation result structure
  */
-struct PoseEstimation {
-    BoundingBox bbox; ///< Bounding box (populated by detection-based models e.g. YOLO pose)
+struct HumanPose2D {
+    BoundingBox bbox; ///< Bounding box (populated by detection-based models; empty for ViTPose)
     std::vector<Keypoint> keypoints;
     float score{0.0f};
 
-    PoseEstimation() = default;
+    HumanPose2D() = default;
 };
 
 /**
  * @brief Gaze estimation result structure
  *
  * Gaze estimation predicts where a person is looking. It is distinct from
- * PoseEstimation, which represents 2D human skeletal keypoints.
+ * HumanPose2D, which represents 2D human skeletal keypoints.
  */
 struct GazeEstimation {
-    float pitch{0.0f};                ///< Vertical gaze angle in radians when available
-    float yaw{0.0f};                  ///< Horizontal gaze angle in radians when available
+    float pitch{0.0f};                ///< Vertical gaze angle in radians
+    float yaw{0.0f};                  ///< Horizontal gaze angle in radians
     std::array<float, 3> direction{}; ///< Normalized 3D gaze direction [x, y, z]
-    float confidence{0.0f};           ///< Optional model confidence [0.0, 1.0]
+    float confidence{0.0f};           ///< Model confidence [0.0, 1.0]; 0 by default when absent
 
     GazeEstimation() = default;
 };
@@ -157,8 +157,8 @@ struct GazeEstimation {
  * @brief Depth estimation result structure
  */
 struct DepthEstimation {
-    ImageMatrix depth;            ///< Raw depth map (CV_32FC1)
-    ImageMatrix normalized_depth; ///< Normalized depth map in [0,1] (CV_32FC1)
+    ImageMatrix depth;            ///< Raw depth map (single-channel Float32)
+    ImageMatrix normalized_depth; ///< Normalized depth map in [0,1] (single-channel Float32)
     float min_depth{0.0f};        ///< Minimum depth value in raw map
     float max_depth{0.0f};        ///< Maximum depth value in raw map
 
@@ -169,8 +169,8 @@ struct DepthEstimation {
  * @brief Single 3D Gaussian primitive
  *
  * Represents one Gaussian in a 3D Gaussian Splatting scene.
- * Fields follow the standard PLY layout used by the original
- * Kerbl et al. (SIGGRAPH 2023) implementation and by models such
+ * Fields use the Gaussian parameterization of the standard PLY layout used by
+ * the original Kerbl et al. (SIGGRAPH 2023) implementation and by models such
  * as LGM and GRM.
  */
 struct Gaussian3D {
@@ -227,16 +227,19 @@ struct ImageUnderstanding {
 
 /**
  * @brief Result variant type to hold any task result
+ *
+ * Alternative indices are part of the public contract; append new result
+ * types at the end rather than inserting or reordering them.
  */
 using Result = std::variant<Classification, Detection, OpenVocabDetection, InstanceSegmentation, OpticalFlow,
-                            VideoClassification, PoseEstimation, DepthEstimation, GaussianSplatting, ImageUnderstanding,
+                            VideoClassification, HumanPose2D, DepthEstimation, GaussianSplatting, ImageUnderstanding,
                             KeypointMatching, GazeEstimation, Monocular3DDetection>;
 
 /**
  * @brief Optional visitor helper for Result (forwards to std::visit).
  *
- * Consumers may use std::visit or std::get directly; this wrapper preserves
- * a single include point if the Result alternative set grows.
+ * Consumers may use std::visit or std::get directly; this wrapper is a
+ * convenience that forwards to std::visit without hiding the alternative set.
  */
 template <typename Visitor> decltype(auto) visitResult(Result& result, Visitor&& visitor) {
     return std::visit(std::forward<Visitor>(visitor), result);
@@ -248,6 +251,8 @@ template <typename Visitor> decltype(auto) visitResult(const Result& result, Vis
 
 /**
  * @brief Task type enumeration
+ *
+ * Numeric values are append-only and must stay stable for existing task types.
  */
 enum class TaskType : uint8_t {
     OpticalFlow,
@@ -255,7 +260,7 @@ enum class TaskType : uint8_t {
     Detection,
     InstanceSegmentation,
     VideoClassification,
-    PoseEstimation,
+    HumanPoseEstimation2D,
     DepthEstimation,
     OpenVocabDetection,
     GaussianSplatting,

@@ -1,4 +1,4 @@
-#include "neuriplo/tasks/pose_estimation/vit_pose_postprocessor.hpp"
+#include "neuriplo/tasks/human_pose_estimation_2d/vit_pose_postprocessor.hpp"
 
 #include "neuriplo/tasks/core/tensor_utils.hpp"
 
@@ -10,9 +10,9 @@ namespace neuriplo_tasks {
 
 ViTPosePostprocessor::ViTPosePostprocessor() {}
 
-std::vector<PoseEstimation> ViTPosePostprocessor::postprocess(const std::vector<Tensor>& tensors,
-                                                              const vision::Size& original_size,
-                                                              const vision::Size& /*input_size*/) {
+std::vector<HumanPose2D> ViTPosePostprocessor::postprocess(const std::vector<Tensor>& tensors,
+                                                           const vision::Size& original_size,
+                                                           const vision::Size& /*input_size*/) {
 
     if (tensors.empty()) {
         return {};
@@ -34,10 +34,10 @@ std::vector<PoseEstimation> ViTPosePostprocessor::postprocess(const std::vector<
     int heatmap_h = static_cast<int>(shape[2]);
     int heatmap_w = static_cast<int>(shape[3]);
 
-    std::vector<PoseEstimation> results;
+    std::vector<HumanPose2D> results;
 
     for (int b = 0; b < batch_size; ++b) {
-        PoseEstimation pose;
+        HumanPose2D pose;
         float total_score = 0.0f;
 
         for (int i = 0; i < num_joints; ++i) {

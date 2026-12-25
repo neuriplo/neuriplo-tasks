@@ -1,7 +1,7 @@
 #pragma once
 
 #include "neuriplo/tasks/core/task_interface.hpp"
-#include "neuriplo/tasks/pose_estimation/pose_postprocessor.hpp"
+#include "neuriplo/tasks/human_pose_estimation_2d/pose_postprocessor.hpp"
 
 #include <vector>
 
@@ -26,8 +26,8 @@ class RfDetrPosePostprocessor : public PosePostprocessor {
     RfDetrPosePostprocessor(const Size& input_size, float confidence_threshold, float keypoint_uncertainty_alpha,
                             const std::vector<int>& keypoint_counts = {0, 17});
 
-    std::vector<PoseEstimation> postprocess(const std::vector<Tensor>& tensors, const Size& original_size,
-                                            const Size& input_size) override;
+    std::vector<HumanPose2D> postprocess(const std::vector<Tensor>& tensors, const Size& original_size,
+                                         const Size& input_size) override;
 
   private:
     Size input_size_;

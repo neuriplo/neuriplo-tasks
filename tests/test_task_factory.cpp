@@ -191,7 +191,7 @@ TEST_F(TaskFactoryTest, FactoryRoutesEveryTaskDomain) {
         {"rfdetrseg", TaskType::InstanceSegmentation},
         {"resnet50", TaskType::Classification},
         {"raft", TaskType::OpticalFlow},
-        {"yolov8pose", TaskType::PoseEstimation},
+        {"yolov8pose", TaskType::HumanPoseEstimation2D},
         {"depth-anything-v2", TaskType::DepthEstimation},
         {"depth-anything-3", TaskType::DepthEstimation},
         {"yolo26n-depth", TaskType::DepthEstimation},
@@ -229,7 +229,7 @@ TEST_F(TaskFactoryTest, PlatformStableModelTypeStringsRouteToExpectedTaskTypes) 
         {"deimv2", TaskType::Detection},
         {"yoloseg", TaskType::InstanceSegmentation},
         {"raft", TaskType::OpticalFlow},
-        {"vitpose", TaskType::PoseEstimation},
+        {"vitpose", TaskType::HumanPoseEstimation2D},
         {"depth_anything_v2", TaskType::DepthEstimation},
         {"depth_anything_3", TaskType::DepthEstimation},
         {"owlv2", TaskType::OpenVocabDetection},
@@ -265,13 +265,13 @@ TEST_F(TaskFactoryTest, PrefixAndSubstringAliasesRouteToDocumentedTaskTypes) {
     expectAliasesRouteTo({"ecdet", "ecdet-lite", "edgecrafter-det", "edgecrafter"}, TaskType::Detection);
     expectAliasesRouteTo({"ecseg", "ecseg-lite", "edgecrafter-seg"}, TaskType::InstanceSegmentation);
     expectAliasesRouteTo({"resnet101", "custom-tensorflow-classifier"}, TaskType::Classification);
-    expectAliasesRouteTo({"ecpose", "ecpose-lite", "edgecrafter-pose"}, TaskType::PoseEstimation);
+    expectAliasesRouteTo({"ecpose", "ecpose-lite", "edgecrafter-pose"}, TaskType::HumanPoseEstimation2D);
     expectAliasesRouteTo({"fast-splat-model"}, TaskType::GaussianSplatting);
 }
 
 TEST_F(TaskFactoryTest, SpecificYoloAliasesPrecedeGenericDetection) {
     expectAliasesRouteTo({"yolo-seg", "YOLO_SEG", " yolo seg ", "yolov8-seg"}, TaskType::InstanceSegmentation);
-    expectAliasesRouteTo({"yolo-pose", "YOLO_POSE", " yolo pose ", "yolov8-pose"}, TaskType::PoseEstimation);
+    expectAliasesRouteTo({"yolo-pose", "YOLO_POSE", " yolo pose ", "yolov8-pose"}, TaskType::HumanPoseEstimation2D);
     expectAliasesRouteTo({"yolo-depth", "YOLO_DEPTH", " yolo depth ", "yolo26n-depth"}, TaskType::DepthEstimation);
 }
 
@@ -286,7 +286,7 @@ TEST_F(TaskFactoryTest, SpecificEdgeCrafterAliasesPrecedeGenericDetection) {
     expectAliasesRouteTo({"ecseg", "EC-SEG", " edgecrafter seg ", "edgecrafter-lite-seg"},
                          TaskType::InstanceSegmentation);
     expectAliasesRouteTo({"ecpose", "EC-POSE", " edgecrafter pose ", "edgecrafter-lite-pose"},
-                         TaskType::PoseEstimation);
+                         TaskType::HumanPoseEstimation2D);
     expectAliasesRouteTo({"ecdet", "EC-DET", " edgecrafter det ", "edgecrafter"}, TaskType::Detection);
 }
 

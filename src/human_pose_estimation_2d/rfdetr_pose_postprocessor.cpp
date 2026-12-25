@@ -1,4 +1,4 @@
-#include "neuriplo/tasks/pose_estimation/rfdetr_pose_postprocessor.hpp"
+#include "neuriplo/tasks/human_pose_estimation_2d/rfdetr_pose_postprocessor.hpp"
 
 #include "neuriplo/tasks/core/tensor_utils.hpp"
 
@@ -13,9 +13,9 @@ RfDetrPosePostprocessor::RfDetrPosePostprocessor(const vision::Size& input_size,
     : input_size_(input_size), confidence_threshold_(confidence_threshold),
       keypoint_uncertainty_alpha_(keypoint_uncertainty_alpha), keypoint_counts_(keypoint_counts) {}
 
-std::vector<PoseEstimation> RfDetrPosePostprocessor::postprocess(const std::vector<Tensor>& tensors,
-                                                                 const vision::Size& original_size,
-                                                                 const vision::Size& /*input_size*/) {
+std::vector<HumanPose2D> RfDetrPosePostprocessor::postprocess(const std::vector<Tensor>& tensors,
+                                                              const vision::Size& original_size,
+                                                              const vision::Size& /*input_size*/) {
     if (tensors.size() < 3) {
         throw std::runtime_error("RF-DETR pose requires 3 output tensors (dets, labels, keypoints)");
     }
@@ -50,7 +50,7 @@ std::vector<PoseEstimation> RfDetrPosePostprocessor::postprocess(const std::vect
     float scale_w = static_cast<float>(original_size.width) / static_cast<float>(input_size_.width);
     float scale_h = static_cast<float>(original_size.height) / static_cast<float>(input_size_.height);
 
-    std::vector<PoseEstimation> results;
+    std::vector<HumanPose2D> results;
 
     for (int i = 0; i < num_dets; ++i) {
         float max_score = 0.0f;
@@ -149,7 +149,7 @@ std::vector<PoseEstimation> RfDetrPosePostprocessor::postprocess(const std::vect
             final_score = max_score * uncertainty_reduction;
         }
 
-        PoseEstimation pose;
+        HumanPose2D pose;
         pose.bbox =
             vision::Rect(static_cast<int>(x), static_cast<int>(y), static_cast<int>(width), static_cast<int>(height));
         pose.keypoints = std::move(keypoints);

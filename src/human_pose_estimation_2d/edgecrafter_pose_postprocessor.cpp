@@ -1,4 +1,4 @@
-#include "neuriplo/tasks/pose_estimation/edgecrafter_pose_postprocessor.hpp"
+#include "neuriplo/tasks/human_pose_estimation_2d/edgecrafter_pose_postprocessor.hpp"
 
 #include "neuriplo/tasks/core/output_name_utils.hpp"
 #include "neuriplo/tasks/core/tensor_utils.hpp"
@@ -21,9 +21,9 @@ void EdgeCrafterPosePostprocessor::findOutputIndices(const std::vector<std::stri
     labels_idx_ = findOutputIndexByName(output_names, "labels", labels_idx_);
 }
 
-std::vector<PoseEstimation> EdgeCrafterPosePostprocessor::postprocess(const std::vector<Tensor>& tensors,
-                                                                      const vision::Size& /*original_size*/,
-                                                                      const vision::Size& /*input_size*/) {
+std::vector<HumanPose2D> EdgeCrafterPosePostprocessor::postprocess(const std::vector<Tensor>& tensors,
+                                                                   const vision::Size& /*original_size*/,
+                                                                   const vision::Size& /*input_size*/) {
 
     if (tensors.size() < 3) {
         throw std::runtime_error("EdgeCrafter pose requires 3 output tensors (labels, scores, keypoints)");
@@ -51,7 +51,7 @@ std::vector<PoseEstimation> EdgeCrafterPosePostprocessor::postprocess(const std:
         static_cast<size_t>(num_dets) * static_cast<size_t>(num_kpts) * static_cast<size_t>(kpt_dim);
     const size_t batch_labels_stride = static_cast<size_t>(num_dets);
 
-    std::vector<PoseEstimation> poses;
+    std::vector<HumanPose2D> poses;
     poses.reserve(static_cast<size_t>(batch * num_dets));
 
     static constexpr int kLabelOffset = -1;
@@ -74,7 +74,7 @@ std::vector<PoseEstimation> EdgeCrafterPosePostprocessor::postprocess(const std:
                 continue;
             }
 
-            PoseEstimation pose;
+            HumanPose2D pose;
             pose.score = score;
             pose.bbox = {};
 
@@ -103,7 +103,7 @@ std::vector<PoseEstimation> EdgeCrafterPosePostprocessor::postprocess(const std:
     return poses;
 }
 
-void EdgeCrafterPosePostprocessor::deriveBboxFromKeypoints(PoseEstimation& pose) const {
+void EdgeCrafterPosePostprocessor::deriveBboxFromKeypoints(HumanPose2D& pose) const {
     float x_min = std::numeric_limits<float>::max();
     float y_min = std::numeric_limits<float>::max();
     float x_max = 0.0F;

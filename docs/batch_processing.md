@@ -184,10 +184,10 @@ Export batched YOLO ONNX with a dynamic batch axis; see
 
 | Task pattern | `results.size()` vs `batch_size` |
 |--------------|----------------------------------|
-| Classification, depth, ViTPose (batched tensor) | `results.size() == batch_size` |
+| Classification, depth, 2D Human Pose — ViTPose (batched tensor) | `results.size() == batch_size` |
 | Detection / instance segmentation | `results.size()` ≥ 1, variable; `batch_size` = image count |
 | Gaussian splatting | Often `results.size() == 1` for multi-view |
-| Depth / pose (tensor-led) | If postprocessor emits a different count, helper updates `output.batch_size` to match |
+| Depth / 2D Human Pose (tensor-led) | If postprocessor emits a different count, helper updates `output.batch_size` to match |
 
 Throws `std::invalid_argument` when `batch_size <= 0`, exceeds `max_batch_size_`,
 or result count is inconsistent for tasks that require a strict match.
@@ -202,7 +202,7 @@ When adding batch to ONNX exports:
 |--------|-------------|
 | Classification | Dynamic batch on input/output; `[N,C]` logits — [TorchVisionClassification.md](../export/classification/TorchVisionClassification.md) |
 | YOLO v8/v11/v12 | `[N, 4+C, anchors]` — [ObjectDetection.md](../export/detection/ObjectDetection.md) |
-| Depth / ViTPose | Postprocessors already split `shape[0]`; ensure export keeps leading `N` |
+| Depth / 2D Human Pose (ViTPose) | Postprocessors already split `shape[0]`; ensure export keeps leading `N` |
 
 See [export/README.md](../export/README.md) for the export tree and batch-axis pointers.
 
@@ -211,7 +211,7 @@ See [export/README.md](../export/README.md) for the export tree and batch-axis p
 ## Verification in this repo
 
 ```bash
-ctest --test-dir build --output-on-failure -R 'Batch|classification_batch|object_detection_batch|depth_estimation_batch|pose_estimation_batch'
+ctest --test-dir build --output-on-failure -R 'Batch|classification_batch|object_detection_batch|depth_estimation_batch|human_pose_estimation_2d_batch'
 ```
 
 Key tests: `test_batch_integration`, `test_batch_preprocess`, `test_batch_postprocess`,

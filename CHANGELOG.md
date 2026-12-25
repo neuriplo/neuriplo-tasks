@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Breaking:** Rename the `PoseEstimation` task family to `HumanPoseEstimation2D`
+  (`TaskType::HumanPoseEstimation2D`, `HumanPoseEstimation2DTask`,
+  `HumanPose2D` result, `human_pose_estimation_2d/` headers/sources,
+  tests, and export directory).
+
 ## [0.9.0] - 2026-11-28
 
 ### Added
