@@ -80,7 +80,8 @@ work follows rules that older documents never learned. Already promoted from
 ## Starting a new packet
 
 1. Pick an item from [roadmap.md](roadmap.md) and branch for it —
-   `feature/*` targets `develop`; the branch policy enforces it.
+   use a short-lived `feat/*`, `fix/*`, or `chore/*` branch from `main`; PRs
+   target `main` (platform ADR 0016).
 2. `mkdir specs/$(date +%F)-feature-name`.
 3. Interview for scope, decisions, and context; check the answers against
    [mission.md](mission.md) and [tech-stack.md](tech-stack.md).

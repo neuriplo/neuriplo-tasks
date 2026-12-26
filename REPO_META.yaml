@@ -2,8 +2,7 @@ name: neuriplo-tasks
 role: task-contracts
 
 default_branches:
-  integration: develop
-  release: master
+  default: main
 
 entrypoints:
   configure:

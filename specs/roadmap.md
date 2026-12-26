@@ -5,7 +5,7 @@ when a packet merges, not when one is imagined.*
 
 ## Shipped
 
-Releases are cut from `master` and recorded in [CHANGELOG.md](../CHANGELOG.md),
+Releases are cut from `main` and recorded in [CHANGELOG.md](../CHANGELOG.md),
 which stays the authority on the detail. This is the shape of the arc:
 
 | Release | Theme |
@@ -21,26 +21,33 @@ which stays the authority on the detail. This is the shape of the arc:
 | 0.8.0 | YOLO26 depth estimation; vision hot-loop fast paths |
 | 0.8.1 | `vision::decodeImage` for in-memory encoded images; [detector gaps](2026-08-20-detector-gaps/requirements.md) — YOLO NMS-free coordinate convention, RT-DETR-family normalization, D-FINE/DEIM factory routing |
 
-## Merged to `develop`, unreleased
+## Merged to `main`, unreleased
 
 - **Keypoint matching — SuperGlue** (PR
   [#21](https://github.com/olibartfast/neuriplo-tasks/pull/21)): `KeypointMatchingTask`
   with result type, factory routing, the pair contract, and a decoder verified
   against a real ONNX export (see
   [2026-10-15-keypoint-matching](2026-10-15-keypoint-matching/requirements.md)).
-  Ships in the next release cut from `master`.
+  Ships in the next release cut from `main`.
 - **Keypoint matching — LightGlue** (PR
   [#24](https://github.com/olibartfast/neuriplo-tasks/pull/24)): end-to-end
   pipeline decoding verified against `thomasonzhou/superpoint-lightglue`
-  (pixel-space keypoints, `[pair, src, tgt]` matches). MatchAnything remains
-  undecoded. Ships in the next release cut from `master`.
+  (pixel-space keypoints, `[pair, src, tgt]` matches). Ships in the next release
+  cut from `main`.
+- **Keypoint matching — MatchAnything** (PR
+  [#39](https://github.com/neuriplo/neuriplo-tasks/pull/39)): verified
+  `transformers` EfficientLoFTR ONNX contract, packed grayscale pair
+  preprocessor, transposed dense-grid decoder, export/probe scripts, and tests
+  (see
+  [2026-12-26-matchanything-decoder](2026-12-26-matchanything-decoder/requirements.md)).
+  Other backbones remain unverified. Ships in the next release cut from `main`.
 - **Video classification — V-JEPA 2, VideoPrism, PE Video** (PR
   [#23](https://github.com/olibartfast/neuriplo-tasks/pull/23)): per-family
   preprocessors and routing on the existing task, V-JEPA 2 verified against a
   real ONNX export (see
   [2026-11-03-video-model-families](2026-11-03-video-model-families/requirements.md)).
   PE Video classification additionally needs a fixed-vocabulary export.
-  Ships in the next release cut from `master`.
+  Ships in the next release cut from `main`.
 - **Gaze + monocular 3D first models** (PR
   [#30](https://github.com/olibartfast/neuriplo-tasks/pull/30)):
   `GazeEstimationTask` (ETH-XGaze/GazeTR `[B,2]`/`[B,3]`, ptgaze angle
@@ -48,7 +55,7 @@ which stays the authority on the detail. This is the shape of the arc:
   YOLO-pose-style single tensor, kd=2/3), both verified against real ONNX
   exports (see
   [2026-11-09-gaze-monocular](2026-11-09-gaze-monocular/requirements.md)).
-  Ships in the next release cut from `master`.
+  Ships in the next release cut from `main`.
 
 ## In flight
 
@@ -57,12 +64,6 @@ which stays the authority on the detail. This is the shape of the arc:
   postprocessing, `depthanything3*`/`da3*` routing; metric/nested rejected).
   Packet:
   [2026-11-18-depth-anything-3](2026-11-18-depth-anything-3/requirements.md).
-- **Keypoint matching — MatchAnything decoder.** `matchanything*` routing
-  already exists; adds `MatchAnythingPreprocessor` (832x832 grayscale packed
-  pair), `MatchAnythingPostprocessor` verified against
-  `zju-community/matchanything_eloftr`, export/probe scripts, and tests.
-  Packet:
-  [2026-12-26-matchanything-decoder](2026-12-26-matchanything-decoder/requirements.md).
 - **Keypoint matching — FlexGlue decoder.** `flexglue*` factory routing with a
   descriptor preprocessor (two RGB buffers) and a sparse-matcher postprocessor
   verified against the v0.1 ONNX release; matcher keypoints are forwarded as

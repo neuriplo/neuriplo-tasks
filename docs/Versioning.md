@@ -13,7 +13,7 @@ This project uses two files to track releases:
 
 Contains a single line like `0.2.0-dev`.
 
-- The `-dev` suffix indicates unreleased development work on `develop`.
+- The `-dev` suffix indicates unreleased development work on `main` (the release workflow removes it before tagging).
 - CMake reads this file at configure time and strips the suffix to set `project(neuriplo-tasks VERSION X.Y.Z)`.
 - Follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
@@ -32,7 +32,7 @@ Unreleased work goes under the `[Unreleased]` heading at the top.
 
 ## Day-to-day workflow
 
-When merging a PR into `develop`, add a line under `[Unreleased]` in the appropriate section. Example:
+When merging a PR into `main`, add a line under `[Unreleased]` in the appropriate section. Example:
 
 ```markdown
 ## [Unreleased]
@@ -43,9 +43,16 @@ When merging a PR into `develop`, add a line under `[Unreleased]` in the appropr
 
 ## Release workflow
 
-1. **Create a release branch** from `develop`:
+Releases are cut from a verified commit on `main` (trunk-based, platform
+ADR 0016). Use a short-lived branch from `main` for the release metadata PR;
+an optional `release/vX.Y` branch is only for a targeted historical patch and is
+deleted after its tag and GitHub Release exist.
+
+1. **Start from current `main`**:
    ```
-   git checkout -b release/0.2.0 develop
+   git checkout main
+   git pull --ff-only origin main
+   git checkout -b chore/release-0.2.0
    ```
 
 2. **Update VERSION** — remove the `-dev` suffix:
@@ -68,12 +75,12 @@ When merging a PR into `develop`, add a line under `[Unreleased]` in the appropr
    [0.2.0]: https://github.com/neuriplo/neuriplo-tasks/compare/v0.1.0...v0.2.0
    ```
 
-4. **Merge into `master`** and tag:
+4. **Merge the release PR into `main`** and tag the verified commit:
    ```
-   git checkout master
-   git merge release/0.2.0
-   git tag v0.2.0
-   git push origin master --tags
+   git checkout main
+   git pull --ff-only origin main
+   git tag -a v0.2.0 -m "Release v0.2.0"
+   git push origin v0.2.0
    ```
 
 5. **Create the GitHub Release** for the tag — **mandatory, never skip**:
@@ -125,9 +132,6 @@ gh release edit "$(git tag --sort=-v:refname | head -1)" --latest
 The final `gh release edit ... --latest` re-pins the badge to the highest tag
 regardless of publish order. Confirm with the `releases/latest` check above.
 
-6. **Bump develop** — merge back and set the next dev version:
-   ```
-   git checkout develop
-   git merge release/0.2.0
-   ```
-   Update `VERSION` to `0.3.0-dev`, commit, push.
+6. **Bump the next development version on `main`** — open a follow-up PR that
+   sets `VERSION` to `0.3.0-dev` and adds a fresh `[Unreleased]` section if
+   needed.
