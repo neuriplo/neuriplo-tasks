@@ -7,7 +7,10 @@ Export tools for HuggingFace and Ultralytics depth estimation models to ONNX for
 | Model | Export API | Default Model |
 |-------|------------|---------------|
 | Depth Anything V2 | `AutoModelForDepthEstimation` | `depth-anything/Depth-Anything-V2-Small-hf` |
+| Depth Anything 3 | external `depth-anything-3-cpp-inference/export_onnx.py` | `da3-large` / `da3metric-large` |
 | YOLO26 Depth | Ultralytics `YOLO` | `yolo26n-depth.pt` |
+
+For Depth Anything 3 relative/metric setup and tensor contracts, see the [Depth Anything 3 guide](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/depth_estimation/depth_anything_3/README.md).
 
 The Depth Anything V2 exporter produces:
 - Input tensor: `pixel_values` with shape `[batch, 3, height, width]`

@@ -126,16 +126,20 @@ const std::vector<TaskDescriptor>& taskDescriptors() {
         {"YoloDepthEstimation", TaskFamily::DepthEstimation,
          [](const std::string& normalized) { return startsWith(normalized, "yolo") && contains(normalized, "depth"); },
          []([[maybe_unused]] const std::string& model_type, const std::string& normalized, const ModelInfo& model_info,
-            const TaskConfig&) { return std::make_unique<DepthEstimationTask>(model_info, normalized); }},
+            const TaskConfig& config) {
+             return std::make_unique<DepthEstimationTask>(model_info, normalized, config);
+         }},
 
-        // Depth Anything 3 relative-depth models. Metric/nested variants reach
-        // DepthEstimationTask, whose constructor rejects them with the reason.
+        // Depth Anything 3 models. Metric variants require TaskConfig::focal_length_px;
+        // nested variants reach DepthEstimationTask and are rejected there.
         {"DepthAnything3", TaskFamily::DepthEstimation,
          [](const std::string& normalized) {
              return contains(normalized, "depthanything3") || startsWith(normalized, "da3");
          },
          []([[maybe_unused]] const std::string& model_type, const std::string& normalized, const ModelInfo& model_info,
-            const TaskConfig&) { return std::make_unique<DepthEstimationTask>(model_info, normalized); }},
+            const TaskConfig& config) {
+             return std::make_unique<DepthEstimationTask>(model_info, normalized, config);
+         }},
 
         // Object detection aliases.
         {"YoloDetection", TaskFamily::Detection,
@@ -190,7 +194,9 @@ const std::vector<TaskDescriptor>& taskDescriptors() {
         {"DepthEstimation", TaskFamily::DepthEstimation,
          [](const std::string& normalized) { return contains(normalized, "depthanythingv2"); },
          []([[maybe_unused]] const std::string& model_type, const std::string& normalized, const ModelInfo& model_info,
-            const TaskConfig&) { return std::make_unique<DepthEstimationTask>(model_info, normalized); }},
+            const TaskConfig& config) {
+             return std::make_unique<DepthEstimationTask>(model_info, normalized, config);
+         }},
 
         // Gaussian splatting aliases.
         {"GaussianSplatting", TaskFamily::GaussianSplatting,

@@ -64,6 +64,11 @@ which stays the authority on the detail. This is the shape of the arc:
   postprocessing, `depthanything3*`/`da3*` routing; metric/nested rejected).
   Packet:
   [2026-11-18-depth-anything-3](2026-11-18-depth-anything-3/requirements.md).
+- **Depth Anything 3 metric depth.** `da3metric-*` / `*depthanything3*metric*`
+  routes to `DepthEstimationTask` with `TaskConfig::focal_length_px` and
+  upstream `focal * net_output / 300` scaling (meters in `depth`/min/max;
+  normalized visualization unchanged); nested remains rejected. Packet:
+  [2026-12-26-da3-metric-depth](2026-12-26-da3-metric-depth/requirements.md).
 - **Keypoint matching — FlexGlue decoder.** `flexglue*` factory routing with a
   descriptor preprocessor (two RGB buffers) and a sparse-matcher postprocessor
   verified against the v0.1 ONNX release; matcher keypoints are forwarded as

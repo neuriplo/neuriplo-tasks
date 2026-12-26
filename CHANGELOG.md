@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Depth Anything 3 metric-depth support (`da3metric-large`,
+  `depth-anything-3-metric`, and any DA3 name containing `metric`). Metric
+  models use the existing 504-default DA3 preprocessor and apply upstream's
+  `depth = focal_length_px * net_output / 300` scaling via the new additive
+  `TaskConfig::focal_length_px` field (positive finite focal length in pixels
+  at the model input resolution; required for metric models, ignored by other
+  depth models). `depth`, `min_depth`, and `max_depth` are returned in meters;
+  `normalized_depth` stays min/max `[0,1]`. Nested any-view variants remain
+  rejected. Adds `DepthAnything3MetricPostprocessor`, tests, README/export
+  guide updates, and verification against an Apache-2.0 `DA3METRIC-LARGE`
+  ONNX export.
+
 ## [0.10.1] - 2026-12-26
 
 ### Added
