@@ -30,10 +30,10 @@ class KeypointMatchingPreprocessor;
  * matcher outputs plus the externally detected keypoints forwarded as
  * tensors, because the matcher returns indices only.
  *
- * SuperGlue, LightGlue, and FlexGlue decoding are implemented against real
- * ONNX exports. The MatchAnything family postprocessor still throws
- * std::logic_error until its output layout is verified against a real ONNX
- * export.
+ * SuperGlue, LightGlue, FlexGlue, and MatchAnything decoding are implemented
+ * against real ONNX exports. MatchAnything currently covers the verified
+ * EfficientLoFTR transformers export; other MatchAnything backbones require
+ * their own probed contract.
  */
 class KeypointMatchingTask : public TaskInterface {
   public:

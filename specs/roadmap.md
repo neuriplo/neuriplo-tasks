@@ -57,10 +57,12 @@ which stays the authority on the detail. This is the shape of the arc:
   postprocessing, `depthanything3*`/`da3*` routing; metric/nested rejected).
   Packet:
   [2026-11-18-depth-anything-3](2026-11-18-depth-anything-3/requirements.md).
-- **Keypoint matching — LightGlue / MatchAnything decoders.** The task and the
-  SuperGlue decoder are on `develop`; these two families still throw
-  `std::logic_error` until their exports are probed. Same packet:
-  [2026-10-15-keypoint-matching](2026-10-15-keypoint-matching/requirements.md).
+- **Keypoint matching — MatchAnything decoder.** `matchanything*` routing
+  already exists; adds `MatchAnythingPreprocessor` (832x832 grayscale packed
+  pair), `MatchAnythingPostprocessor` verified against
+  `zju-community/matchanything_eloftr`, export/probe scripts, and tests.
+  Packet:
+  [2026-12-26-matchanything-decoder](2026-12-26-matchanything-decoder/requirements.md).
 - **Keypoint matching — FlexGlue decoder.** `flexglue*` factory routing with a
   descriptor preprocessor (two RGB buffers) and a sparse-matcher postprocessor
   verified against the v0.1 ONNX release; matcher keypoints are forwarded as

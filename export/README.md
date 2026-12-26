@@ -71,9 +71,10 @@ python export/classification/vit/onnx/export.py
 # Export RAFT optical flow
 python export/optical_flow/raft/raft_exporter.py --model-type large --format onnx
 
-# Keypoint matching (SuperGlue / LightGlue / MatchAnything) — no repo script yet;
-# the LightGlue-ONNX pipeline export works end to end. See the guide:
-# export/keypoint_matching/README.md
+# Keypoint matching: MatchAnything exporter; SuperGlue/LightGlue/FlexGlue use
+# external exports. See export/keypoint_matching/README.md for all families.
+python export/keypoint_matching/export_matchanything.py \
+  --output matchanything_eloftr.onnx
 
 # Export YOLO pose (YOLOv8/YOLO11/YOLO26)
 python export/human_pose_estimation_2d/yolo_pose/export.py --model yolov8n-pose.pt --format onnx

@@ -15,7 +15,7 @@ A set of framework-agnostic computer vision algorithms including common pre-proc
 - **Classification**: Torchvision (ResNet, EfficientNet, etc.), TensorFlow/Keras Models, Vision Transformers (ViT)
 - **Video Classification**: VideoMAE, ViViT, TimeSformer, V-JEPA 2, VideoPrism, PE Video (fixed-vocabulary export)
 - **Optical Flow**: RAFT
-- **Keypoint Matching**: SuperGlue, LightGlue and FlexGlue (image pair → matched keypoints, decoded); MatchAnything routed, decoder pending a verified ONNX contract
+- **Keypoint Matching**: SuperGlue, LightGlue, FlexGlue and MatchAnything (image pair → matched keypoints, decoded)
 - **2D Human Pose Estimation**: YOLO pose (v5/v8/v11/v26), ViTPose, EdgeCrafter, RF-DETR keypoint pose
 - **Monocular 3D Detection**: UrbanOmniDetect-style projected cuboids (single YOLO-pose tensor: 2D box + 8 projected corners, verified against a real export)
 - **Gaze Estimation**: ETH-XGaze-style appearance-based gaze (pitch/yaw radians or 3D vector, ImageNet 224 face crop)
@@ -284,7 +284,7 @@ Any model type starting with `resnet` (e.g. `resnet50`) or containing `tensorflo
 **Keypoint Matching:**
 - `"superglue"` - SuperGlue-style end-to-end matching pipelines (any string starting with `superglue`)
 - `"lightglue"` - LightGlue matching pipelines, including the LightGlue-ONNX exports (any string starting with `lightglue`)
-- `"matchanything"` - MatchAnything detector-free matchers (EfficientLoFTR / RoMa backbones; any string starting with `matchanything`)
+- `"matchanything"` - MatchAnything detector-free matchers (any string starting with `matchanything`; verified `transformers` EfficientLoFTR export; other backbones/exports await their own probed contract)
 - `"flexglue"` - FlexGlue sparse matcher (descriptor + matcher; any string starting with `flexglue`)
 
 One image pair per call — `getRequiredFrames()` returns 2. Results are `KeypointMatching` entries containing source/target keypoints and matched index pairs.
@@ -295,7 +295,9 @@ One image pair per call — `getRequiredFrames()` returns 2. Results are `Keypoi
 
 `"flexglue"` covers the FlexGlue sparse matcher (`flexglue_descriptor.onnx` + `flexglue_matcher.onnx`, v0.1 release). Unlike the end-to-end families this is two models: `preprocess()` returns **two** buffers (source first), one RGB `[0, 1]` descriptor input per image, and the matcher additionally needs externally detected keypoints (any detector, corner convention: top-left pixel center at 0.5, 0.5). Forward those keypoints as `[1, N, 2]` float tensors (source, target) alongside the matcher outputs `matches0 [1, N0]` (int64, index into kpts1 or -1) and `mscores0 [1, N0]`; keypoints already live in original-image pixels so nothing is rescaled, and matches at or below `TaskConfig::confidence_threshold` are dropped. Gating on `min_covisibility` happens inside the matcher graph. The export carries no detector score, so `Keypoint::confidence` is 0 — use `KeypointMatch::score` for match quality.
 
-**MatchAnything decoding is not implemented yet**: its postprocessor throws `std::logic_error` until its output layout has been verified against a real ONNX export. Matcher-only exports (keypoints and descriptors in — the original SuperGlue matcher) do not fit the image-in task contract and are not supported.
+`"matchanything"` covers the verified `transformers` MatchAnything export (`EfficientLoFTRForKeypointMatching`, e.g. `zju-community/matchanything_eloftr` exported with `torch.onnx.export`). Its single input is `pixel_values [1, 2, 3, 832, 832]` — grayscale replicated across three channels in `[0, 1]` — so `preprocess()` returns **one** packed buffer, source first. The dense coarse-grid outputs are `matches [1, 2, N]`, `matching_scores [1, 2, N]` and `keypoints [1, 2, N, 2]` (normalized); the two sides are transposed dense arrays: for side-0 slot `j`, `i = matches[0][j]`, the source coordinate is `keypoints[0][j]`, the target coordinate is `keypoints[1][i]`, and the score is `matching_scores[0][j]`. Matches at or below `TaskConfig::confidence_threshold` are dropped and only matched keypoints are emitted, rescaled to each original image size. `Keypoint::confidence` is 0 — use `KeypointMatch::score` for match quality. Other MatchAnything backbones/exports (for example RoMa) are accepted by prefix routing but are not decoded until probed.
+
+Matcher-only exports (keypoints and descriptors in — the original SuperGlue matcher) do not fit the image-in task contract and are not supported.
 
 For export and verification details, see [export/keypoint_matching/README.md](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/keypoint_matching/README.md).
 
