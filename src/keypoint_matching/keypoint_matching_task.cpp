@@ -6,6 +6,7 @@
 #include "neuriplo/tasks/keypoint_matching/lightglue_postprocessor.hpp"
 #include "neuriplo/tasks/keypoint_matching/lightglue_preprocessor.hpp"
 #include "neuriplo/tasks/keypoint_matching/matchanything_postprocessor.hpp"
+#include "neuriplo/tasks/keypoint_matching/matchanything_preprocessor.hpp"
 #include "neuriplo/tasks/keypoint_matching/superglue_postprocessor.hpp"
 #include "neuriplo/tasks/keypoint_matching/superglue_preprocessor.hpp"
 
@@ -113,7 +114,7 @@ std::unique_ptr<KeypointMatchingPreprocessor> KeypointMatchingTask::createPrepro
     case ModelType::LIGHTGLUE:
         return std::make_unique<LightGluePreprocessor>(input_size, input_channels_);
     case ModelType::MATCH_ANYTHING:
-        return std::make_unique<KeypointMatchingPreprocessor>(input_size);
+        return std::make_unique<MatchAnythingPreprocessor>(input_size);
     case ModelType::FLEXGLUE:
         return std::make_unique<FlexGluePreprocessor>(input_size);
     }
@@ -127,7 +128,7 @@ std::unique_ptr<KeypointMatchingPostprocessor> KeypointMatchingTask::createPostp
     case ModelType::LIGHTGLUE:
         return std::make_unique<LightGluePostprocessor>(match_score_threshold_, model_input_size_);
     case ModelType::MATCH_ANYTHING:
-        return std::make_unique<MatchAnythingPostprocessor>();
+        return std::make_unique<MatchAnythingPostprocessor>(match_score_threshold_);
     case ModelType::FLEXGLUE:
         return std::make_unique<FlexGluePostprocessor>(match_score_threshold_);
     }
@@ -135,8 +136,13 @@ std::unique_ptr<KeypointMatchingPostprocessor> KeypointMatchingTask::createPostp
 }
 
 Size KeypointMatchingTask::extractInputSize(const ModelInfo& model_info) {
-    // SuperGlue exports resize to 640x480; the other families use square inputs.
-    const Size fallback = model_type_ == ModelType::SUPERGLUE ? Size(640, 480) : Size(512, 512);
+    // SuperGlue exports resize to 640x480, MatchAnything to 832x832; the other families use 512x512.
+    Size fallback(512, 512);
+    if (model_type_ == ModelType::SUPERGLUE) {
+        fallback = Size(640, 480);
+    } else if (model_type_ == ModelType::MATCH_ANYTHING) {
+        fallback = Size(832, 832);
+    }
     if (model_info.input_shapes.empty()) {
         return fallback;
     }

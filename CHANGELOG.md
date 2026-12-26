@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- MatchAnything keypoint-matching decoder, verified against an ONNX export of
+  `zju-community/matchanything_eloftr` (`transformers`
+  `EfficientLoFTRForKeypointMatching`). `MatchAnythingPreprocessor` packs the
+  pair into the graph's single `pixel_values [1, 2, 3, 832, 832]` input
+  (grayscale replicated to 3 channels, `[0, 1]`, no mean/std);
+  `MatchAnythingPostprocessor` decodes the transposed dense coarse-grid
+  outputs (`matches [1,2,N]`, `matching_scores [1,2,N]`, `keypoints
+  [1,2,N,2]`), scales normalized coordinates to each original image, and
+  filters by `TaskConfig::confidence_threshold`. Adds
+  `export_matchanything.py`, `probe_matchanything.py`, and the verified
+  contract/verification run to `export/keypoint_matching/README.md`. Other
+  MatchAnything backbones (e.g. RoMa) remain unverified.
+
 ## [0.10.0] - 2026-12-25
 
 ### Changed

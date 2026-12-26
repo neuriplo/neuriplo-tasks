@@ -4,8 +4,11 @@
 #include "neuriplo/tasks/keypoint_matching/flexglue_postprocessor.hpp"
 #include "neuriplo/tasks/keypoint_matching/flexglue_preprocessor.hpp"
 #include "neuriplo/tasks/keypoint_matching/keypoint_matching_preprocessor.hpp"
+#include "neuriplo/tasks/keypoint_matching/keypoint_matching_task.hpp"
 #include "neuriplo/tasks/keypoint_matching/lightglue_postprocessor.hpp"
 #include "neuriplo/tasks/keypoint_matching/lightglue_preprocessor.hpp"
+#include "neuriplo/tasks/keypoint_matching/matchanything_postprocessor.hpp"
+#include "neuriplo/tasks/keypoint_matching/matchanything_preprocessor.hpp"
 #include "neuriplo/tasks/keypoint_matching/superglue_postprocessor.hpp"
 #include "neuriplo/tasks/keypoint_matching/superglue_preprocessor.hpp"
 #include "vision_test_utils.hpp"
@@ -91,7 +94,7 @@ TEST_F(KeypointMatchingTest, PreprocessRejectsEmptyImageInPair) {
 }
 
 TEST_F(KeypointMatchingTest, PreprocessReturnsOneBufferPerImage) {
-    auto task = TaskFactory::createTaskInstance("matchanything", createModelInfo());
+    auto task = TaskFactory::createTaskInstance("flexglue", createModelInfo());
     ASSERT_NE(task, nullptr);
 
     auto [image1, image2] = createTestPair();
@@ -130,15 +133,11 @@ TEST_F(KeypointMatchingTest, PostprocessWithEmptyTensorsReturnsEmpty) {
     EXPECT_TRUE(task->postprocess(Size(200, 150), {}).empty());
 }
 
-TEST_F(KeypointMatchingTest, RemainingFamiliesStillThrowInsteadOfGuessing) {
-    const std::vector<std::string> aliases = {"matchanything"};
-    const std::vector<Tensor> tensors = {Tensor({TensorElement{0.0f}}, {1, 1})};
+TEST_F(KeypointMatchingTest, MatchAnythingPostprocessWithEmptyTensorsReturnsEmpty) {
+    auto task = TaskFactory::createTaskInstance("matchanything", createModelInfo());
+    ASSERT_NE(task, nullptr);
 
-    for (const auto& alias : aliases) {
-        auto task = TaskFactory::createTaskInstance(alias, createModelInfo());
-        ASSERT_NE(task, nullptr) << alias;
-        EXPECT_THROW(task->postprocess(Size(200, 150), tensors), std::logic_error) << alias;
-    }
+    EXPECT_TRUE(task->postprocess(Size(200, 150), {}).empty());
 }
 
 namespace {
@@ -620,6 +619,205 @@ TEST_F(KeypointMatchingTest, FlexGlueTaskDecodesWithForwardedKeypoints) {
 
     const auto& matching = std::get<KeypointMatching>(results[0]);
     ASSERT_EQ(matching.source_keypoints.size(), 3U);
+    // TaskConfig's default confidence_threshold (0.25) keeps both matches.
+    EXPECT_EQ(matching.matches.size(), 2U);
+}
+
+namespace {
+
+constexpr int kMatchAnythingSize = 832;
+constexpr int kMatchAnythingCount = 4;
+
+ModelInfo createMatchAnythingModelInfo() {
+    ModelInfo info;
+    // zju-community/matchanything_eloftr export: pixel_values [1, 2, 3, 832, 832].
+    info.input_shapes = {{1, 2, 3, kMatchAnythingSize, kMatchAnythingSize}};
+    info.input_formats = {"FORMAT_NCHW"};
+    info.input_names = {"pixel_values"};
+    info.output_names = {"matches", "matching_scores", "keypoints"};
+    info.input_types = {neuriplo_tasks::PixelType::Float32};
+    return info;
+}
+
+/**
+ * @brief Four coarse cells per side, lifted from the verified MatchAnything export
+ *
+ * The example keeps the transposed dense layout: side-0 slots j=2,3 point at
+ * source cells i=1,0; side 1 stores the inverse map (i=1 -> j=2, i=0 -> j=3).
+ * `keypoints[1][2/3]` are the decoy same-slot coordinates that a same-index
+ * decoder would wrongly return.
+ */
+std::vector<Tensor> makeMatchAnythingOutputs() {
+    const std::vector<float> keypoints = {// side 0 (keyed by target cell; refined source coordinates)
+                                          0.11F, 0.12F, 0.21F, 0.22F, 0.6304086446762085F, 0.024639423936605453F,
+                                          0.6304086446762085F, 0.034254807978868484F,
+                                          // side 1 (keyed by source cell; refined target coordinates)
+                                          0.6784970760345459F, 0.29383623600006104F, 0.6785051822662354F,
+                                          0.2842603921890259F, 0.9861745238304138F, -0.013842410407960415F,
+                                          0.7169614434242249F, 0.5149749517440796F};
+    const std::vector<int64_t> matches = {-1, -1, 1, 0, 3, 2, -1, -1};
+    const std::vector<float> scores = {
+        0.0F, 0.0F, 0.5992177128791809F, 0.7273328304290771F, 0.7273328304290771F, 0.5992177128791809F, 0.0F, 0.0F};
+    return {makeIntTensor(matches, {1, 2, kMatchAnythingCount}), makeFloatTensor(scores, {1, 2, kMatchAnythingCount}),
+            makeFloatTensor(keypoints, {1, 2, kMatchAnythingCount, 2})};
+}
+
+} // namespace
+
+TEST_F(KeypointMatchingTest, MatchAnythingPreprocessPacksOnePairBuffer) {
+    auto task = TaskFactory::createTaskInstance("matchanything", createMatchAnythingModelInfo());
+    ASSERT_NE(task, nullptr);
+
+    auto [image1, image2] = createTestPair();
+    const auto buffers = task->preprocess({image1, image2});
+
+    // One model input, so one buffer: [2, 3, 832, 832] float32.
+    ASSERT_EQ(buffers.size(), 1U);
+    const auto expected_size =
+        static_cast<std::size_t>(2 * 3 * kMatchAnythingSize * kMatchAnythingSize) * kBytesPerElement;
+    EXPECT_EQ(buffers[0].size(), expected_size);
+}
+
+TEST_F(KeypointMatchingTest, MatchAnythingFallsBackTo832InputSize) {
+    ModelInfo info; // no input_shapes: MatchAnything default is 832x832
+    KeypointMatchingTask task(info, "matchanything");
+
+    auto [image1, image2] = createTestPair();
+    const auto buffers = task.preprocess({image1, image2});
+
+    ASSERT_EQ(buffers.size(), 1U);
+    EXPECT_EQ(buffers[0].size(),
+              static_cast<std::size_t>(2 * 3 * kMatchAnythingSize * kMatchAnythingSize) * kBytesPerElement);
+}
+
+TEST_F(KeypointMatchingTest, MatchAnythingPreprocessAppliesGrayscaleAndUnitScaling) {
+    MatchAnythingPreprocessor preprocessor(Size(2, 2));
+    neuriplo_tasks::Image source = neuriplo_tasks::vision_test::makeImage(2, 2, 3, 0);
+    // BGR input: red, blue, green, white.
+    const std::uint8_t pixels[4][3] = {{0, 0, 255}, {255, 0, 0}, {0, 255, 0}, {255, 255, 255}};
+    for (std::size_t p = 0; p < 4; ++p) {
+        for (std::size_t c = 0; c < 3; ++c) {
+            source.raw()[p * 3 + c] = pixels[p][c];
+        }
+    }
+    neuriplo_tasks::Image target = neuriplo_tasks::vision_test::makeImage(2, 2, 3, 0);
+
+    const auto buffers = preprocessor.preprocess_pair(source.view(), target.view());
+    ASSERT_EQ(buffers.size(), 1U);
+    ASSERT_EQ(buffers[0].size(), static_cast<std::size_t>(2 * 3 * 2 * 2) * sizeof(float));
+
+    const auto* values = reinterpret_cast<const float*>(buffers[0].data());
+    constexpr std::size_t plane = 4;
+    const float expected[plane] = {0.2989F, 0.1140F, 0.5870F, 0.9999F};
+    for (std::size_t p = 0; p < plane; ++p) {
+        EXPECT_NEAR(values[p], expected[p], 1e-6F) << "pixel " << p;
+        // Channels are replicated planes of the same grayscale value.
+        EXPECT_FLOAT_EQ(values[plane + p], values[p]);
+        EXPECT_FLOAT_EQ(values[2 * plane + p], values[p]);
+    }
+    for (std::size_t p = 0; p < 3 * plane; ++p) {
+        EXPECT_FLOAT_EQ(values[3 * plane + p], 0.0F) << "target slot " << p;
+    }
+
+    neuriplo_tasks::Image empty_image;
+    EXPECT_THROW({ (void)preprocessor.preprocess_pair(empty_image.view(), target.view()); }, std::invalid_argument);
+    EXPECT_THROW({ (void)preprocessor.preprocess_pair(source.view(), empty_image.view()); }, std::invalid_argument);
+}
+
+TEST_F(KeypointMatchingTest, MatchAnythingDecodesVerifiedExportValues) {
+    MatchAnythingPostprocessor postprocessor(0.0F);
+    const KeypointMatching result =
+        postprocessor.postprocess(makeMatchAnythingOutputs(), Size(1016, 762), Size(1048, 626));
+
+    // Matched-only keypoints: two matches survive in side-0 slot order j=2,3.
+    ASSERT_EQ(result.source_keypoints.size(), 2U);
+    ASSERT_EQ(result.target_keypoints.size(), 2U);
+    EXPECT_NEAR(result.source_keypoints[0].x, 0.6304086446762085F * 1016.0F, 1e-3F);
+    EXPECT_NEAR(result.source_keypoints[0].y, 0.024639423936605453F * 762.0F, 1e-3F);
+    // Target coordinate comes from side-1 slot i=matches[0][j]=1, not slot j=2.
+    EXPECT_NEAR(result.target_keypoints[0].x, 0.6785051822662354F * 1048.0F, 1e-3F);
+    EXPECT_NEAR(result.target_keypoints[0].y, 0.2842603921890259F * 626.0F, 1e-3F);
+    EXPECT_NEAR(result.source_keypoints[1].x, 0.6304086446762085F * 1016.0F, 1e-3F);
+    EXPECT_NEAR(result.source_keypoints[1].y, 0.034254807978868484F * 762.0F, 1e-3F);
+    // Target coordinate comes from side-1 slot i=0 for j=3.
+    EXPECT_NEAR(result.target_keypoints[1].x, 0.6784970760345459F * 1048.0F, 1e-3F);
+    EXPECT_NEAR(result.target_keypoints[1].y, 0.29383623600006104F * 626.0F, 1e-3F);
+
+    ASSERT_EQ(result.matches.size(), 2U);
+    EXPECT_EQ(result.matches[0].source_index, 0);
+    EXPECT_EQ(result.matches[0].target_index, 0);
+    EXPECT_NEAR(result.matches[0].score, 0.5992177128791809F, 1e-6F);
+    EXPECT_EQ(result.matches[1].source_index, 1);
+    EXPECT_EQ(result.matches[1].target_index, 1);
+    EXPECT_NEAR(result.matches[1].score, 0.7273328304290771F, 1e-6F);
+}
+
+TEST_F(KeypointMatchingTest, MatchAnythingDropsMatchesBelowThreshold) {
+    const auto tensors = makeMatchAnythingOutputs();
+
+    MatchAnythingPostprocessor generous(0.0F);
+    EXPECT_EQ(generous.postprocess(tensors, Size(1016, 762), Size(1048, 626)).matches.size(), 2U);
+
+    MatchAnythingPostprocessor strict(0.5992177128791809F);
+    const KeypointMatching filtered = strict.postprocess(tensors, Size(1016, 762), Size(1048, 626));
+    ASSERT_EQ(filtered.matches.size(), 1U);
+    EXPECT_FLOAT_EQ(filtered.matches[0].score, 0.7273328304290771F);
+    EXPECT_EQ(filtered.source_keypoints.size(), 1U);
+    EXPECT_EQ(filtered.target_keypoints.size(), 1U);
+
+    MatchAnythingPostprocessor rejectAll(0.9F);
+    const KeypointMatching empty = rejectAll.postprocess(tensors, Size(1016, 762), Size(1048, 626));
+    EXPECT_TRUE(empty.matches.empty());
+    EXPECT_TRUE(empty.source_keypoints.empty());
+    EXPECT_TRUE(empty.target_keypoints.empty());
+}
+
+TEST_F(KeypointMatchingTest, MatchAnythingRejectsMalformedTensorsAndSkipsOutOfRange) {
+    MatchAnythingPostprocessor postprocessor(0.0F);
+    auto tensors = makeMatchAnythingOutputs();
+
+    // No keypoints output at all.
+    std::vector<Tensor> no_keypoints = {tensors[0], tensors[1]};
+    EXPECT_THROW(postprocessor.postprocess(no_keypoints, Size(1016, 762), Size(1048, 626)), std::invalid_argument);
+
+    // Missing matches or scores.
+    std::vector<Tensor> no_matches = {tensors[0], tensors[2]};
+    EXPECT_THROW(postprocessor.postprocess(no_matches, Size(1016, 762), Size(1048, 626)), std::invalid_argument);
+    std::vector<Tensor> no_scores = {tensors[1], tensors[2]};
+    EXPECT_THROW(postprocessor.postprocess(no_scores, Size(1016, 762), Size(1048, 626)), std::invalid_argument);
+
+    // Keypoints shape says N=4 but payload is short.
+    auto short_keypoints = tensors;
+    short_keypoints[2] = makeFloatTensor(std::vector<float>(6, 0.0F), {1, 2, 4, 2});
+    EXPECT_THROW(postprocessor.postprocess(short_keypoints, Size(1016, 762), Size(1048, 626)), std::invalid_argument);
+
+    // Matches report a different N than keypoints.
+    auto mismatched = tensors;
+    mismatched[0] = makeIntTensor(std::vector<int64_t>(6, -1), {1, 2, 3});
+    EXPECT_THROW(postprocessor.postprocess(mismatched, Size(1016, 762), Size(1048, 626)), std::invalid_argument);
+
+    // Out-of-range matched cell is skipped; the other match still decodes.
+    auto out_of_range = tensors;
+    out_of_range[0] = makeIntTensor(std::vector<int64_t>{-1, -1, 99, 0, 3, 2, -1, -1}, {1, 2, 4});
+    const KeypointMatching skipped = postprocessor.postprocess(out_of_range, Size(1016, 762), Size(1048, 626));
+    ASSERT_EQ(skipped.matches.size(), 1U);
+    EXPECT_NEAR(skipped.matches[0].score, 0.7273328304290771F, 1e-6F);
+}
+
+TEST_F(KeypointMatchingTest, MatchAnythingTaskScalesToRecordedPairSizes) {
+    auto task = TaskFactory::createTaskInstance("matchanything", createMatchAnythingModelInfo());
+    ASSERT_NE(task, nullptr);
+
+    auto [image1, image2] = createTestPair(200, 150);
+    (void)task->preprocess({image1, image2});
+
+    const auto results = task->postprocess(Size(200, 150), makeMatchAnythingOutputs());
+    ASSERT_EQ(results.size(), 1U);
+
+    const auto& matching = std::get<KeypointMatching>(results[0]);
+    ASSERT_EQ(matching.source_keypoints.size(), 2U);
+    EXPECT_NEAR(matching.source_keypoints[0].x, 0.6304086446762085F * 200.0F, 1e-3F);
+    EXPECT_NEAR(matching.source_keypoints[0].y, 0.024639423936605453F * 150.0F, 1e-3F);
     // TaskConfig's default confidence_threshold (0.25) keeps both matches.
     EXPECT_EQ(matching.matches.size(), 2U);
 }

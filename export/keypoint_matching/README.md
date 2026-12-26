@@ -1,11 +1,11 @@
 # Keypoint Matching ONNX Export
 
-Export SuperGlue-family models to ONNX for the C++ `KeypointMatchingTask`.
+Export keypoint-matching models to ONNX for the C++ `KeypointMatchingTask`.
 
-> **Status: SuperGlue, LightGlue and FlexGlue decoded, MatchAnything pending.**
-> All three decoders are implemented and verified against real exports (see
-> below). The MatchAnything postprocessor still throws `std::logic_error`
-> until its export is probed the same way.
+> **Status: SuperGlue, LightGlue, FlexGlue and MatchAnything decoded.**
+> All four decoders are implemented and verified against real exports (see
+> below). MatchAnything currently covers the transformers EfficientLoFTR
+> export; other MatchAnything backbones/exports need their own probed contract.
 
 ## Export shapes in the wild
 
@@ -17,16 +17,17 @@ There are two shapes, and only one fits this library's contract
 | SuperGlue (transformers / Optimum) | `optimum-cli export onnx` of `magic-leap-community/superglue_outdoor` (or `_indoor`); pre-exported and verified at [KnightsAnalytics/superglue_outdoor](https://huggingface.co/KnightsAnalytics/superglue_outdoor) | `pixel_values [1, 2, 3, 480, 640]` — pair on axis 1 | `keypoints`, `matches`, `matching_scores`, `mask` | **Yes** — images in, matches out. **Decoded.** |
 | SuperGlue (original matcher) | [jadehh/SuperPoint-SuperGlue-ONNX](https://github.com/jadehh/SuperPoint-SuperGlue-ONNX), magicleap export scripts | `keypoints_0`, `scores_0`, `descriptors_0`, `keypoints_1`, `scores_1`, `descriptors_1` | `matches0 [1,N0]`, `matching_scores0 [1,N0]` | **No** — keypoints and descriptors go in, not images. Needs a separate front-end orchestration design. |
 | LightGlue pipeline | [fabio-sim/LightGlue-ONNX](https://github.com/fabio-sim/LightGlue-ONNX) `lightglue-onnx export`; pre-exported and verified at [thomasonzhou/superpoint-lightglue](https://huggingface.co/thomasonzhou/superpoint-lightglue) | interleaved pair `images [2, C, H, W]` (SuperPoint: grayscale; 3-channel for ALIKED/DISK) | `keypoints [2, K, 2]` int64, `matches [M, 3]`, `mscores [M]` | **Yes** — images in, matches out. **Decoded.** |
-| MatchAnything | HF [`zju-community/matchanything_eloftr`](https://huggingface.co/zju-community/matchanything_eloftr) (`AutoModelForKeypointMatching`); exportable with Optimum | `pixel_values`-style pair input; contract not pinned | `keypoints0` / `keypoints1` / `matching_scores` after HF postprocessing | **Likely** — verify the ONNX graph before implementing. |
+| MatchAnything | HF [`zju-community/matchanything_eloftr`](https://huggingface.co/zju-community/matchanything_eloftr) (`AutoModelForKeypointMatching`), exported with [`export_matchanything.py`](export_matchanything.py) (`torch.onnx.export`) | `pixel_values [1, 2, 3, 832, 832]` — pair on axis 1 | dense `matches`, `matching_scores`, `keypoints` | **Yes** — images in, matches out. **Decoded** (EfficientLoFTR export; other MatchAnything backbones unverified). |
 | FlexGlue sparse matcher | [cvg/FlexGlue](https://github.com/cvg/FlexGlue) v0.1 release (`flexglue_descriptor.onnx` + `flexglue_matcher.onnx`) | descriptor: `image [1, 3, 512, 512]` RGB `[0, 1]` per image; matcher: `features0/1 [1, 256, 64, 64]` + `kpts0/1 [1, N, 2]` (corner pixels) + `image_size0/1 [1, 2]` + scalar gates | `matches0 [1, N0]` int64 (`-1` unmatched), `mscores0 [1, N0]`, `covisibility_score [1]` | **Yes, with forwarding** — images in via the descriptor, externally detected keypoints forwarded with the matcher outputs. **Decoded.** |
 
 Preprocessing is per family, because the exports disagree: SuperGlue wants a
-single rank-5 pair tensor of grayscale values; LightGlue's SuperPoint pipeline
-wants a `(2B, 1, H, W)` grayscale stack of its own; FlexGlue wants one RGB
-`[0, 1]` buffer per image (the descriptor runs once per image); MatchAnything
-is unpinned. `KeypointMatchingPreprocessor` emits one buffer per image for the
-two-input families, and `SuperGluePreprocessor` overrides it with a single
-packed buffer.
+single rank-5 pair tensor of 480x640 grayscale values; LightGlue's SuperPoint
+pipeline wants a `(2B, 1, H, W)` grayscale stack of its own; MatchAnything
+wants a single rank-5 832x832 grayscale pair tensor; FlexGlue wants one RGB
+`[0, 1]` buffer per image (the descriptor runs once per image).
+`KeypointMatchingPreprocessor` emits one buffer per image for two-input
+families; SuperGlue, LightGlue and MatchAnything override it with a single
+packed buffer, and FlexGlue overrides it with two RGB descriptor buffers.
 
 ## Exporting SuperGlue (transformers / Optimum)
 
@@ -102,6 +103,68 @@ kernel); above the default 0.25 threshold both yield 63. Decoding the same
 tensors in C++ and Python gives identical rows (max score/coordinate delta
 `5e-7`).
 
+## Exporting MatchAnything (transformers / torch.onnx)
+
+The verified path starts from the transformers port of
+[`zju3dv/MatchAnything`](https://github.com/zju3dv/MatchAnything) on Hugging
+Face: [`zju-community/matchanything_eloftr`](https://huggingface.co/zju-community/matchanything_eloftr)
+(`AutoModelForKeypointMatching`, `EfficientLoFTRForKeypointMatching`).
+
+```bash
+uv pip install torch transformers onnxscript onnx onnxruntime pillow numpy
+python export_matchanything.py --output matchanything_eloftr.onnx
+python probe_matchanything.py --model matchanything_eloftr.onnx \
+  --source a.jpg --target b.jpg --threshold 0.25
+```
+
+The export uses the torch.export-based dynamo exporter (`opset 18`) at a fixed
+`832x832` input and names the outputs `matches`, `matching_scores`, `keypoints`.
+
+| Tensor | Shape | Meaning |
+|--------|-------|---------|
+| `pixel_values` (in) | `[1, 2, 3, 832, 832]` float32 | one input; pair on axis 1, source first; grayscale replicated to 3 channels, `[0, 1]`, no mean/std |
+| `matches` | `[1, 2, N]` int64 | dense coarse-cell matches, `-1` when unmatched; `N = 10816` at 832x832 |
+| `matching_scores` | `[1, 2, N]` float32 | match confidence, `0.0` when unmatched |
+| `keypoints` | `[1, 2, N, 2]` float32 | refined coordinates normalized by model-input `width`/`height` |
+
+Preprocessing (`MatchAnythingPreprocessor`): resize each image to `832x832`
+bilinear, BGR → RGB, RGB → grayscale with torchvision weights
+(`0.2989, 0.5870, 0.1140`), scale to `[0, 1]`, replicate to three channels,
+and pack the pair into the single input tensor; no mean/std.
+
+The dense sides are **transposed arrays over the same coarse cells**, not
+same-index pairs:
+
+- Side 0 slot `j` is keyed by the **second-image** cell `j` and stores the
+  matched first-image cell `i = matches[0][j]`; `keypoints[0][j]` is the
+  refined first-image coordinate.
+- Side 1 slot `i` is keyed by the **first-image** cell `i` and stores the
+  matched second-image cell `j = matches[1][i]`; `keypoints[1][i]` is the
+  refined second-image coordinate.
+- A valid side-0 slot therefore decodes as `i = matches[0][j]`, source
+  `keypoints[0][j] * (source_w, source_h)`, target
+  `keypoints[1][i] * (target_w, target_h)`, score `matching_scores[0][j]`.
+  Do **not** pair `keypoints[0][j]` with `keypoints[1][j]` — the transformers
+  `post_process_keypoint_matching` helper currently does that, but side 1 is
+  transposed. On the Capitol pair same-slot pairing gives 34/707 RANSAC
+  inliers while the cross-index decode gives 369/707 and matches the side-1
+  decode exactly.
+
+`MatchAnythingPostprocessor` emits matched-only keypoints (one source and one
+target keypoint per kept match, sequential match indices) scaled to the
+original images, keeps scores strictly above
+`TaskConfig::confidence_threshold`, and skips `-1`/out-of-range cells.
+`Keypoint::confidence` stays `0` (no detector score in the graph).
+
+**Verification run (2026-12-26)** on the magicleap phototourism Capitol pair
+(`1016x762` / `1048x626`): ONNX inputs/outputs match PyTorch (`matches` exact;
+`matching_scores` max delta `7.8e-6`; `keypoints` max delta `6.0e-8`).
+`probe_matchanything.py --threshold 0.25` reports `N=10816`, 593 valid slots
+on each side encoding the same mutual match set (PIL preprocessing vs the
+transformers processor's antialiased resize accounts for the 592/593 count
+difference). The C++ test suite embeds an excerpt of this run
+(`MatchAnythingDecodesVerifiedExportValues`).
+
 ## Running a FlexGlue sparse matcher
 
 No export step is needed: download the v0.1 release (SHA-pinned in
@@ -141,18 +204,21 @@ an excerpt of this run (`FlexGlueDecodesVerifiedExportValues`).
 
 ## Probing a file before implementing its decoder
 
-Do not write a decoder from documentation alone. `probe_superglue.py` in this
-directory does it for SuperGlue-style exports:
+Do not write a decoder from documentation alone. `probe_superglue.py`,
+`probe_flexglue.py` and `probe_matchanything.py` in this directory do it for
+their families:
 
 ```bash
 python probe_superglue.py --model superglue_outdoor_onnx/model.onnx \
   --source a.jpg --target b.jpg
+python probe_matchanything.py --model matchanything_eloftr.onnx \
+  --source a.jpg --target b.jpg
 ```
 
-It prints the graph contract plus the values the decoder depends on: coordinate
-normalization range, mask packing, and the index space of `matches` (which
-side's keypoints it indexes). Then run one real image pair through the session
-and check, per output tensor:
+They print the graph contract plus the values the decoder depends on:
+coordinate normalization range, mask packing, dense side indexing, and the
+index space of `matches` (which side's keypoints it indexes). Then run one real
+image pair through the session and check, per output tensor:
 
 - the dtype and shape (fixed vs dynamic `K`, `M`);
 - what the values mean — indices vs coordinates, and which axis is the pair;
