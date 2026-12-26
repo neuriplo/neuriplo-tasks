@@ -2,6 +2,13 @@
 
 > 🚧 Status: Under Development — expect frequent updates.
 
+> **Always use a tagged release.** Do not depend on or build from branch tips
+> (`main`, `master`, `develop`, or feature branches); check out a release tag
+> from the [releases](https://github.com/neuriplo/neuriplo-tasks/releases) page
+> or pin that tag in `FetchContent` or `versions.env`. Branch tips are
+> development snapshots and are not guaranteed to be compatible across
+> repositories.
+
 A set of framework-agnostic computer vision algorithms including common pre-processing and post-processing steps designed to be reused across multiple inference engine projects such as:
 * [tritonic](https://github.com/olibartfast/tritonic)
 * [neuriplo-infer](https://github.com/neuriplo/neuriplo-infer)
