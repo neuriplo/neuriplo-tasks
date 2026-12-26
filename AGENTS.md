@@ -9,8 +9,10 @@ must defer to this one.
 - Machine-readable entrypoints and owned paths live in
   [`REPO_META.yaml`](./REPO_META.yaml). Prefer it as the source for build/test
   commands and allowed change classes when automating.
-- **Branches**: `develop` is the integration branch for normal work; `master`
-  is release-only.
+- **Branches**: `main` is the trunk and integration branch (platform ADR 0016).
+  Use short-lived `feat/*`, `fix/*`, or `chore/*` branches from `main` and open
+  PRs into `main`. There is no long-lived `develop` branch; releases are cut by
+  tagging a verified commit on `main`.
 - **Releases must align with tags**: Every Git tag (e.g., `v0.4.1`) must have
   a corresponding GitHub Release. Never push a tag without also creating the
   release via `gh release create`. Release notes must come from `CHANGELOG.md`
@@ -20,15 +22,10 @@ must defer to this one.
   the badge on the oldest version. If a tag exists without a release, create
   the release immediately. See [`docs/Versioning.md`](./docs/Versioning.md)
   for the full release workflow.
-- **Release/hotfix branch cleanup**: once a `release/*` or `hotfix/*` branch is
-  merged to `master` (tagged `vX.Y.Z`) and back-merged to `develop`, delete it
-  locally and on `origin`. The tag on `master` is the immutable release record;
-  never leave a finished branch on the remote as version history. Do not push a
-  release branch solely to watch CI when `develop` covers the same commits —
-  wait on the `develop`/`master` workflow unless a PR is requested. Checklist:
-  merge to `master` → tag and push → merge back to `develop` → push →
-  `git branch -d <branch>` → `git push origin --delete <branch>` → confirm
-  `git branch -a | grep release` shows no finished branch.
+- **Release branch cleanup**: keep `main` releasable and tag the verified commit
+  there. If an optional `release/vX.Y` branch is ever created for a targeted
+  historical patch, delete it locally and on `origin` once the tag and GitHub
+  Release exist. Never force-push `main` or an existing release tag.
 - **Priorities when reviewing a change**: correctness → backward compatibility
   → task-contract stability → shape/dtype assumptions → performance regressions.
 - **Specifications**: [`specs/`](./specs/) holds the project constitution
@@ -151,7 +148,7 @@ cppcheck --enable=warning --std=c++17 \
 - **Pointer alignment**: left (`T* p`, not `T *p`)
 - **Includes**: sorted (case-sensitive), regrouped by `.clang-format`
 - **Warnings**: `-DWERROR=ON` must stay green — no new warnings
-- Never force-push shared branches (`develop`, `master`, `release/*`), and
+- Never force-push shared branches (`main`, `release/*`), and
   never delete `.github/` or `3rdparty/`.
 - Do **not** add docstrings, comments, or type hints to code you did not change.
 - Do **not** add error handling for scenarios that cannot happen.

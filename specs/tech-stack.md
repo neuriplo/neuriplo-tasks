@@ -111,10 +111,11 @@ belong to the stack rather than the tooling:
 
 ## Branch and release model
 
-`develop` integrates, `master` is release-only, enforced by
-`.github/workflows/branch-policy.yml`: `master` accepts pull requests only from
-`develop`, `release/*`, or `hotfix/*`, and `feature/*` may only target
-`develop`. `VERSION` is the single source of version truth (CMake reads it),
-`CHANGELOG.md` is the single source of release notes, and every tag must have a
-matching GitHub Release created from that changelog — never `--generate-notes`.
-Full procedure: [docs/Versioning.md](../docs/Versioning.md).
+Trunk-based development on `main` (platform ADR 0016): short-lived `feat/*`,
+`fix/*`, or `chore/*` branches from `main` land through PRs into `main`.
+Releases are tagged on verified `main` commits; optional `release/vX.Y` branches
+exist only for targeted historical patches. `VERSION` is the single source of
+version truth (CMake reads it), `CHANGELOG.md` is the single source of release
+notes, and every tag must have a matching GitHub Release created from that
+changelog — never `--generate-notes`. Full procedure:
+[docs/Versioning.md](../docs/Versioning.md).
