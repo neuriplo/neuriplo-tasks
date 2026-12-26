@@ -162,6 +162,23 @@ TEST_F(TaskFactoryTest, CreateValidDepthAnything3Task) {
     }
 }
 
+TEST_F(TaskFactoryTest, CreateValidDepthAnything3MetricTaskWithFocalLength) {
+    auto info = createValidModelInfo();
+    info.input_shapes = {{1, 3, 504, 504}};
+
+    TaskConfig config;
+    config.focal_length_px = 500.0f;
+
+    for (const char* alias : {"da3metric-large", "depth-anything-3-metric", "DA3_Metric_Large"}) {
+        auto task = TaskFactory::createTaskInstance(alias, info, config);
+        ASSERT_NE(task, nullptr) << "null for alias: " << alias;
+        EXPECT_EQ(task->getTaskType(), TaskType::DepthEstimation) << "alias: " << alias;
+    }
+
+    EXPECT_THROW(TaskFactory::createTaskInstance("da3metric-large", info), std::invalid_argument);
+    EXPECT_THROW(TaskFactory::createTaskInstance("da3-nested-giant-large", info, config), std::invalid_argument);
+}
+
 // Regression guard: the unreachable `normalized == "lgm-mini"` branch was
 // removed from TaskFactory. normalizeModelType strips hyphens, so the
 // hyphenated form must still route through the "lgmmini" branch.

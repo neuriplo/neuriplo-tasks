@@ -1,17 +1,25 @@
 #include "neuriplo/tasks/depth_estimation/depth_estimation_task.hpp"
 
+#include "neuriplo/tasks/depth_estimation/depth_anything_3_metric_postprocessor.hpp"
 #include "neuriplo/tasks/depth_estimation/depth_anything_v2_postprocessor.hpp"
 #include "neuriplo/tasks/depth_estimation/depth_estimation_preprocessor.hpp"
 #include "neuriplo/tasks/depth_estimation/yolo_depth_postprocessor.hpp"
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <stdexcept>
 
 namespace neuriplo_tasks {
 
-DepthEstimationTask::DepthEstimationTask(const ModelInfo& model_info, const std::string& model_name)
+DepthEstimationTask::DepthEstimationTask(const ModelInfo& model_info, const std::string& model_name,
+                                         const TaskConfig& config)
     : BaseTask(model_info), model_type_(detectModelType(model_name)), model_name_(model_name) {
+    if (model_type_ == ModelType::DEPTH_ANYTHING_3_METRIC &&
+        (!std::isfinite(config.focal_length_px) || config.focal_length_px <= 0.0f)) {
+        throw std::invalid_argument("DA3 metric models require a positive finite TaskConfig::focal_length_px");
+    }
+
     vision::Size input_size = extractInputSize(model_info);
     input_width_ = input_size.width;
     input_height_ = input_size.height;
@@ -22,7 +30,7 @@ DepthEstimationTask::DepthEstimationTask(const ModelInfo& model_info, const std:
     }
     preprocessor_->applyImageInputType(model_info);
 
-    postprocessor_ = createPostprocessor(model_type_);
+    postprocessor_ = createPostprocessor(model_type_, config);
     if (!postprocessor_) {
         throw std::runtime_error("Failed to create postprocessor for depth model: " + model_name);
     }
@@ -49,9 +57,11 @@ DepthEstimationTask::ModelType DepthEstimationTask::detectModelType(const std::s
                      lower_name.end());
 
     if (lower_name.find("depthanything3") != std::string::npos || lower_name.find("da3") == 0) {
-        if (lower_name.find("metric") != std::string::npos || lower_name.find("nested") != std::string::npos) {
-            throw std::invalid_argument("DA3 metric/nested models need focal-length scaling, not yet supported: " +
-                                        model_name);
+        if (lower_name.find("nested") != std::string::npos) {
+            throw std::invalid_argument("DA3 nested models are not supported: " + model_name);
+        }
+        if (lower_name.find("metric") != std::string::npos) {
+            return ModelType::DEPTH_ANYTHING_3_METRIC;
         }
         return ModelType::DEPTH_ANYTHING_3;
     }
@@ -74,6 +84,7 @@ std::unique_ptr<Preprocessor> DepthEstimationTask::createPreprocessor(ModelType 
     case ModelType::DEPTH_ANYTHING_V2:
         return std::make_unique<DepthAnythingV2Preprocessor>(input_size);
     case ModelType::DEPTH_ANYTHING_3:
+    case ModelType::DEPTH_ANYTHING_3_METRIC:
         return std::make_unique<DepthAnything3Preprocessor>(input_size);
     case ModelType::YOLO_DEPTH:
         return std::make_unique<YoloDepthPreprocessor>(input_size);
@@ -83,11 +94,14 @@ std::unique_ptr<Preprocessor> DepthEstimationTask::createPreprocessor(ModelType 
     }
 }
 
-std::unique_ptr<DepthEstimationPostprocessor> DepthEstimationTask::createPostprocessor(ModelType type) {
+std::unique_ptr<DepthEstimationPostprocessor> DepthEstimationTask::createPostprocessor(ModelType type,
+                                                                                       const TaskConfig& config) {
     switch (type) {
     case ModelType::DEPTH_ANYTHING_V2:
     case ModelType::DEPTH_ANYTHING_3:
         return std::make_unique<DepthAnythingV2Postprocessor>();
+    case ModelType::DEPTH_ANYTHING_3_METRIC:
+        return std::make_unique<DepthAnything3MetricPostprocessor>(config.focal_length_px);
     case ModelType::YOLO_DEPTH:
         return std::make_unique<YoloDepthPostprocessor>();
 
@@ -98,8 +112,9 @@ std::unique_ptr<DepthEstimationPostprocessor> DepthEstimationTask::createPostpro
 
 vision::Size DepthEstimationTask::extractInputSize(const ModelInfo& model_info) {
     // DA3 exports default to process_res 504 (multiples of 14); V2 to 518.
-    int width = model_type_ == ModelType::DEPTH_ANYTHING_3 ? 504 : 518;
-    int height = model_type_ == ModelType::DEPTH_ANYTHING_3 ? 504 : 518;
+    const bool is_da3 = model_type_ == ModelType::DEPTH_ANYTHING_3 || model_type_ == ModelType::DEPTH_ANYTHING_3_METRIC;
+    int width = is_da3 ? 504 : 518;
+    int height = is_da3 ? 504 : 518;
 
     if (!model_info.input_shapes.empty()) {
         const auto& shape = model_info.input_shapes[0];

@@ -29,6 +29,9 @@ struct TaskConfig {
     // Extensible key/value bag for task-specific params.
     // e.g. extra_params["text_prompt"] = "detect all cars";
     std::map<std::string, std::string> extra_params;
+
+    // Focal length in pixels at the model input resolution; required for DA3 metric depth.
+    float focal_length_px = 0.0f;
 };
 
 } // namespace neuriplo_tasks

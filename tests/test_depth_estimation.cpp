@@ -3,6 +3,7 @@
 #include "vision_test_utils.hpp"
 
 #include <gtest/gtest.h>
+#include <limits>
 
 using namespace neuriplo_tasks;
 
@@ -185,11 +186,109 @@ TEST_F(DepthEstimationTest, DepthAnything3PostprocessResizesToFrame) {
     EXPECT_LE(depth.min_depth, depth.max_depth);
 }
 
-TEST_F(DepthEstimationTest, DepthAnything3MetricAndNestedNamesAreRejected) {
+TEST_F(DepthEstimationTest, DepthAnything3MetricRequiresPositiveFiniteFocalLength) {
     auto model_info = createModelInfo();
+    model_info.input_shapes = {{1, 3, 504, 504}};
+
     EXPECT_THROW(DepthEstimationTask(model_info, "da3metric-large"), std::invalid_argument);
-    EXPECT_THROW(DepthEstimationTask(model_info, "da3-nested-giant-large"), std::invalid_argument);
-    EXPECT_THROW(DepthEstimationTask(model_info, "depth-anything-3-metric"), std::invalid_argument);
+    for (float bad_focal :
+         {0.0f, -1.0f, std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity()}) {
+        TaskConfig config;
+        config.focal_length_px = bad_focal;
+        EXPECT_THROW(DepthEstimationTask(model_info, "da3metric-large", config), std::invalid_argument);
+    }
+
+    TaskConfig config;
+    config.focal_length_px = 300.0f;
+    EXPECT_NO_THROW(DepthEstimationTask(model_info, "depth-anything-3-metric", config));
+    EXPECT_NO_THROW(DepthEstimationTask(model_info, "DA3_Metric_Large", config));
+}
+
+TEST_F(DepthEstimationTest, DepthAnything3MetricNestedNamesAreRejected) {
+    auto model_info = createModelInfo();
+    model_info.input_shapes = {{1, 3, 504, 504}};
+    TaskConfig config;
+    config.focal_length_px = 300.0f;
+
+    EXPECT_THROW(DepthEstimationTask(model_info, "da3-nested-giant-large", config), std::invalid_argument);
+    EXPECT_THROW(DepthEstimationTask(model_info, "da3metric-nested-large", config), std::invalid_argument);
+}
+
+TEST_F(DepthEstimationTest, DepthAnything3MetricFallsBackTo504OnEmptyShapes) {
+    ModelInfo model_info;
+    model_info.input_formats = {"FORMAT_NCHW"};
+    TaskConfig config;
+    config.focal_length_px = 300.0f;
+    DepthEstimationTask task(model_info, "da3metric-large", config);
+
+    neuriplo_tasks::Image image = neuriplo_tasks::vision_test::makeImage(640, 480, 3, 128);
+    const auto outputs = task.preprocess({image});
+
+    ASSERT_EQ(outputs.size(), 1);
+    EXPECT_EQ(outputs[0].size(), 3U * 504U * 504U * sizeof(float));
+}
+
+TEST_F(DepthEstimationTest, DepthAnything3MetricPostprocessScalesDepthToMeters) {
+    auto model_info = createModelInfo();
+    model_info.input_shapes = {{1, 3, 504, 504}};
+
+    std::vector<TensorElement> data;
+    for (int i = 0; i < 20; ++i) {
+        data.emplace_back(static_cast<float>(i));
+    }
+
+    TaskConfig identity_config;
+    identity_config.focal_length_px = 300.0f;
+    DepthEstimationTask identity_task(model_info, "da3metric-large", identity_config);
+    const auto identity_results = identity_task.postprocess(neuriplo_tasks::Size(5, 4), {Tensor(data, {1, 4, 5})});
+
+    ASSERT_EQ(identity_results.size(), 1);
+    const auto& identity_depth = std::get<DepthEstimation>(identity_results[0]);
+    EXPECT_FLOAT_EQ(identity_depth.min_depth, 0.0f);
+    EXPECT_FLOAT_EQ(identity_depth.max_depth, 19.0f);
+
+    TaskConfig scaled_config;
+    scaled_config.focal_length_px = 600.0f;
+    DepthEstimationTask scaled_task(model_info, "da3metric-large", scaled_config);
+    const auto scaled_results = scaled_task.postprocess(neuriplo_tasks::Size(5, 4), {Tensor(data, {1, 4, 5})});
+
+    ASSERT_EQ(scaled_results.size(), 1);
+    const auto& scaled_depth = std::get<DepthEstimation>(scaled_results[0]);
+    EXPECT_FLOAT_EQ(scaled_depth.min_depth, 0.0f);
+    EXPECT_FLOAT_EQ(scaled_depth.max_depth, 38.0f);
+
+    const auto& raw_depth = toImage(scaled_depth.depth);
+    ASSERT_EQ(raw_depth.pixelType(), neuriplo_tasks::PixelType::Float32);
+    const float* values = raw_depth.data<float>();
+    EXPECT_FLOAT_EQ(values[0], 0.0f);
+    EXPECT_FLOAT_EQ(values[19], 38.0f);
+
+    const auto& normalized = toImage(scaled_depth.normalized_depth);
+    const float* normalized_values = normalized.data<float>();
+    EXPECT_NEAR(normalized_values[0], 0.0f, 1e-6f);
+    EXPECT_NEAR(normalized_values[19], 1.0f, 1e-6f);
+}
+
+TEST_F(DepthEstimationTest, DepthAnything3MetricPostprocessResizesToFrame) {
+    auto model_info = createModelInfo();
+    model_info.input_shapes = {{1, 3, 504, 504}};
+
+    std::vector<TensorElement> data;
+    for (int i = 0; i < 20; ++i) {
+        data.emplace_back(static_cast<float>(i));
+    }
+
+    TaskConfig config;
+    config.focal_length_px = 600.0f;
+    DepthEstimationTask task(model_info, "da3metric-large", config);
+    const auto results = task.postprocess(neuriplo_tasks::Size(10, 8), {Tensor(data, {1, 4, 5})});
+
+    ASSERT_EQ(results.size(), 1);
+    const auto& depth = std::get<DepthEstimation>(results[0]);
+    EXPECT_EQ(depth.depth.rows(), 8);
+    EXPECT_EQ(depth.depth.cols(), 10);
+    EXPECT_LE(depth.min_depth, depth.max_depth);
+    EXPECT_GT(depth.max_depth - depth.min_depth, 0.0f);
 }
 
 int main(int argc, char** argv) {

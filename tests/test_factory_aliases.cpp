@@ -104,7 +104,8 @@ TEST(FactoryAliases, EveryQuotedAliasRoutesViaTaskFactory) {
     ASSERT_GE(aliases.size(), 20U) << "Implausibly few aliases extracted — marker or regex drift";
 
     const ModelInfo info = makeValidModelInfo();
-    const TaskConfig config{};
+    TaskConfig config{};
+    config.focal_length_px = 300.0f; // required by metric DA3 aliases; ignored by other tasks
 
     for (const auto& alias : aliases) {
         EXPECT_NO_THROW({

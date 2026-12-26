@@ -2,6 +2,7 @@
 
 #include "neuriplo/tasks/core/base_task.hpp"
 #include "neuriplo/tasks/core/preprocessor.hpp"
+#include "neuriplo/tasks/core/task_config.hpp"
 
 #include <memory>
 #include <string>
@@ -15,9 +16,10 @@ class DepthEstimationPostprocessor;
  */
 class DepthEstimationTask : public BaseTask {
   public:
-    enum class ModelType : uint8_t { DEPTH_ANYTHING_V2, DEPTH_ANYTHING_3, YOLO_DEPTH };
+    enum class ModelType : uint8_t { DEPTH_ANYTHING_V2, DEPTH_ANYTHING_3, YOLO_DEPTH, DEPTH_ANYTHING_3_METRIC };
 
-    explicit DepthEstimationTask(const ModelInfo& model_info, const std::string& model_name);
+    explicit DepthEstimationTask(const ModelInfo& model_info, const std::string& model_name,
+                                 const TaskConfig& config = TaskConfig{});
     ~DepthEstimationTask() override;
 
     TaskType getTaskType() override { return TaskType::DepthEstimation; }
@@ -34,7 +36,7 @@ class DepthEstimationTask : public BaseTask {
     static ModelType detectModelType(const std::string& model_name);
 
     std::unique_ptr<Preprocessor> createPreprocessor(ModelType type, const Size& input_size);
-    std::unique_ptr<DepthEstimationPostprocessor> createPostprocessor(ModelType type);
+    std::unique_ptr<DepthEstimationPostprocessor> createPostprocessor(ModelType type, const TaskConfig& config);
     Size extractInputSize(const ModelInfo& model_info);
 };
 

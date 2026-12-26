@@ -19,7 +19,7 @@ A set of framework-agnostic computer vision algorithms including common pre-proc
 - **2D Human Pose Estimation**: YOLO pose (v5/v8/v11/v26), ViTPose, EdgeCrafter, RF-DETR keypoint pose
 - **Monocular 3D Detection**: UrbanOmniDetect-style projected cuboids (single YOLO-pose tensor: 2D box + 8 projected corners, verified against a real export)
 - **Gaze Estimation**: ETH-XGaze-style appearance-based gaze (pitch/yaw radians or 3D vector, ImageNet 224 face crop)
-- **Depth Estimation**: Depth Anything V2, Depth Anything 3 (relative depth), YOLO26 Depth
+- **Depth Estimation**: Depth Anything V2, Depth Anything 3 (relative and metric depth), YOLO26 Depth
 - **Open-Vocabulary Detection**: OWLv2 / OWL-ViT style text-conditioned detection; Grounding DINO; YOLO-World (fixed vocabulary)
 - **Gaussian Splatting**: LGM, LGM-mini, GRM (feed-forward image → 3D Gaussians)
 - **Image Understanding (VLM)**: Gemma 4 and compatible vision-language models via llama.cpp (image captioning, visual Q&A)
@@ -334,10 +334,11 @@ For export details, see [export/gaze_estimation/eth_xgaze/README.md](https://git
 
 **Depth Estimation:**
 - `"depth_anything_v2"`, `"depth-anything-v2"` - Depth Anything V2
-- `"depth_anything_3"`, `"depth-anything-3"`, `"da3"`, `"da3-small"`, `"da3mono-large"` - Depth Anything 3 relative-depth models; any type containing `depthanything3` or starting with `da3` routes here (metric/nested variants are rejected: they need focal-length scaling)
+- `"depth_anything_3"`, `"depth-anything-3"`, `"da3"`, `"da3-small"`, `"da3mono-large"` - Depth Anything 3 relative-depth models; any type containing `depthanything3` or starting with `da3` routes here
+- `"da3metric-large"`, `"depth-anything-3-metric"` - Depth Anything 3 metric-depth models; requires `TaskConfig::focal_length_px > 0`, otherwise construction throws (nested variants remain rejected)
 - `"yolo*depth*"` - YOLO depth (any type starting with `yolo` and containing `depth`, e.g. `yolo26depth`)
 
-Depth Anything 3 expects RGB NCHW float input `[B,3,H,W]` (default 504x504, multiples of 14) normalized to `[0,1]` with ImageNet mean/std. Its exported output is a relative depth map `[B,H,W]` (an optional second `conf` map is currently ignored); postprocessing resizes the map to the original frame. See the [Depth Anything 3 export guide](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/depth_estimation/depth_anything_3/README.md).
+Depth Anything 3 expects RGB NCHW float input `[B,3,H,W]` (default 504x504, multiples of 14) normalized to `[0,1]` with ImageNet mean/std. Its exported output is a depth map `[B,H,W]` (an optional second `conf` map is currently ignored); postprocessing resizes the map to the original frame. Relative variants return the raw map; metric variants (`da3metric-*` / `*depthanything3*metric*`) output canonical metric depth and scale it to meters as `depth = focal_length_px * net_output / 300`, where `TaskConfig::focal_length_px` is the focal length in pixels at the model input resolution (average of `fx` and `fy` after resizing camera intrinsics to the model input). For metric results `depth`, `min_depth`, and `max_depth` are in meters; `normalized_depth` remains min/max scaled `[0,1]`. See the [Depth Anything 3 export guide](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/depth_estimation/depth_anything_3/README.md).
 
 YOLO26 depth expects RGB NCHW float input normalized to `[0,1]` with YOLO letterboxing. Its exported output is an unbounded metric-depth map shaped `[B,1,H,W]`; postprocessing removes letterbox padding and resizes the map to the original frame. See the [YOLO depth export guide](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/depth_estimation/yolo_depth/README.md).
 
