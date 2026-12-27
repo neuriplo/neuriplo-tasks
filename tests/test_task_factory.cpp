@@ -307,6 +307,22 @@ TEST_F(TaskFactoryTest, SpecificEdgeCrafterAliasesPrecedeGenericDetection) {
     expectAliasesRouteTo({"ecdet", "EC-DET", " edgecrafter det ", "edgecrafter"}, TaskType::Detection);
 }
 
+TEST_F(TaskFactoryTest, SpecificH2DetrAliasesRouteBySegSuffix) {
+    expectAliasesRouteTo({"h2detrseg", "H2-DETR-SEG", "h2detr_seg_s", "h2detr-seg-l"}, TaskType::InstanceSegmentation);
+    expectAliasesRouteTo({"h2detr", "H2-DETR", "h2detr_n", "h2detr_s", "h2detr_x"}, TaskType::Detection);
+}
+
+TEST_F(TaskFactoryTest, GtrAliasesRouteByTaskMarker) {
+    expectAliasesRouteTo({"gtrseg", "GTR-SEG-S", "gtr_seg_m", "gtrseg_s_coco"}, TaskType::InstanceSegmentation);
+    expectAliasesRouteTo({"gtrpose", "GTR-POSE-S", "gtr_pose_m", "gtrpose_s_coco"}, TaskType::HumanPoseEstimation2D);
+    expectAliasesRouteTo({"gtrdepth", "GTR-DEPTH-S", "gtr_depth_m"}, TaskType::DepthEstimation);
+    expectAliasesRouteTo({"gtr", "GTR-S", "gtr_s_obj365"}, TaskType::Detection);
+
+    auto info = createValidModelInfo();
+    EXPECT_THROW(TaskFactory::createTaskInstance("gtr_semseg_s", info), std::invalid_argument);
+    EXPECT_THROW(TaskFactory::createTaskInstance("gtrobb_s", info), std::invalid_argument);
+}
+
 TEST_F(TaskFactoryTest, ImageUnderstandingAliases) {
     auto info = createValidModelInfo();
 

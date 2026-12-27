@@ -196,9 +196,13 @@ ObjectDetectionTask::ModelType ObjectDetectionTask::detectModelType(const std::s
         return ModelType::YOLO_STANDARD;
     }
 
-    // EdgeCrafter models
+    // EdgeCrafter, H2-DETR, and GTR detection share the same two-input, ImageNet-normalized contract.
     if (lower_name.find("ecdet") == 0 || lower_name == "edgecrafter" ||
-        (lower_name.find("edgecrafter") == 0 && lower_name.find("det") != std::string::npos)) {
+        (lower_name.find("edgecrafter") == 0 && lower_name.find("det") != std::string::npos) ||
+        lower_name.find("h2detr") == 0 || lower_name.find("h2-detr") == 0 || lower_name.find("h2_detr") == 0 ||
+        (lower_name.find("gtr") == 0 && lower_name.find("seg") == std::string::npos &&
+         lower_name.find("pose") == std::string::npos && lower_name.find("depth") == std::string::npos &&
+         lower_name.find("obb") == std::string::npos && lower_name.find("semantic") == std::string::npos)) {
         return ModelType::EDGECRAFTER;
     }
 

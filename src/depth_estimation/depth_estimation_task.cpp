@@ -56,6 +56,10 @@ DepthEstimationTask::ModelType DepthEstimationTask::detectModelType(const std::s
                                     }),
                      lower_name.end());
 
+    if (lower_name.find("gtr") == 0 && lower_name.find("depth") != std::string::npos) {
+        return ModelType::GTR_DEPTH;
+    }
+
     if (lower_name.find("depthanything3") != std::string::npos || lower_name.find("da3") == 0) {
         if (lower_name.find("nested") != std::string::npos) {
             throw std::invalid_argument("DA3 nested models are not supported: " + model_name);
@@ -82,6 +86,7 @@ DepthEstimationTask::ModelType DepthEstimationTask::detectModelType(const std::s
 std::unique_ptr<Preprocessor> DepthEstimationTask::createPreprocessor(ModelType type, const vision::Size& input_size) {
     switch (type) {
     case ModelType::DEPTH_ANYTHING_V2:
+    case ModelType::GTR_DEPTH:
         return std::make_unique<DepthAnythingV2Preprocessor>(input_size);
     case ModelType::DEPTH_ANYTHING_3:
     case ModelType::DEPTH_ANYTHING_3_METRIC:
@@ -99,6 +104,7 @@ std::unique_ptr<DepthEstimationPostprocessor> DepthEstimationTask::createPostpro
     switch (type) {
     case ModelType::DEPTH_ANYTHING_V2:
     case ModelType::DEPTH_ANYTHING_3:
+    case ModelType::GTR_DEPTH:
         return std::make_unique<DepthAnythingV2Postprocessor>();
     case ModelType::DEPTH_ANYTHING_3_METRIC:
         return std::make_unique<DepthAnything3MetricPostprocessor>(config.focal_length_px);
@@ -111,10 +117,14 @@ std::unique_ptr<DepthEstimationPostprocessor> DepthEstimationTask::createPostpro
 }
 
 vision::Size DepthEstimationTask::extractInputSize(const ModelInfo& model_info) {
-    // DA3 exports default to process_res 504 (multiples of 14); V2 to 518.
+    // DA3 exports default to process_res 504 (multiples of 14); GTR to 640; V2 to 518.
     const bool is_da3 = model_type_ == ModelType::DEPTH_ANYTHING_3 || model_type_ == ModelType::DEPTH_ANYTHING_3_METRIC;
     int width = is_da3 ? 504 : 518;
     int height = is_da3 ? 504 : 518;
+    if (model_type_ == ModelType::GTR_DEPTH) {
+        width = 640;
+        height = 640;
+    }
 
     if (!model_info.input_shapes.empty()) {
         const auto& shape = model_info.input_shapes[0];

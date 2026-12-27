@@ -15,10 +15,14 @@ export/
 │   ├── yolo_world/         # YOLO-World export with a fixed vocabulary
 │   ├── rtdetr/             # RT-DETR detection export
 │   ├── rfdetr/             # RF-DETR detection export
-│   └── edgecrafter/        # EdgeCrafter detection export
+│   ├── edgecrafter/        # EdgeCrafter detection export
+│   ├── h2detr/             # H2-DETR detection export
+│   └── gtr/                # GTR detection export
 ├── segmentation/
 │   ├── rfdetr/             # RF-DETR segmentation export
-│   └── edgecrafter/        # EdgeCrafter segmentation export
+│   ├── edgecrafter/        # EdgeCrafter segmentation export
+│   ├── h2detr/             # H2-DETR segmentation export
+│   └── gtr/                # GTR instance segmentation export
 ├── optical_flow/
 │   └── raft/               # RAFT optical flow export
 ├── keypoint_matching/      # SuperGlue / LightGlue / FlexGlue / MatchAnything export guide
@@ -28,7 +32,8 @@ export/
 │   ├── yolo_pose/          # YOLO 2D human pose export (v5/v8/v11/v26)
 │   ├── vitpose/            # ViTPose 2D human pose export
 │   ├── rfdetr/             # RF-DETR keypoint 2D human pose export
-│   └── edgecrafter/        # EdgeCrafter 2D human pose export
+│   ├── edgecrafter/        # EdgeCrafter 2D human pose export
+│   └── gtr/                # GTR 2D human pose export
 ├── gaze_estimation/
 │   ├── GazeEstimation.md       # Gaze export overview
 │   └── eth_xgaze/              # ETH-XGaze resnet18 export
@@ -38,7 +43,8 @@ export/
 ├── depth_estimation/
 │   ├── depth_anything_v2/  # Depth Anything V2 depth export
 │   ├── depth_anything_3/  # Depth Anything 3 relative and metric depth export
-│   └── yolo_depth/         # Ultralytics YOLO26 depth export
+│   ├── yolo_depth/         # Ultralytics YOLO26 depth export
+│   └── gtr/                # GTR metric depth export
 ├── gaussian_splatting/
 │   └── lgm/                # LGM / GRM Gaussian Splatting export
 ├── video_classification/
@@ -157,7 +163,13 @@ Refer to:
 * [Image Understanding (VLM)](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/image_understanding/ImageUnderstanding.md)
 * [YOLO-World (Fixed Vocabulary)](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/detection/yolo_world/README.md)
 * [EdgeCrafter Detection](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/detection/edgecrafter/README.md)
+* [H2-DETR Detection](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/detection/h2detr/README.md)
+* [GTR Detection](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/detection/gtr/README.md)
 * [EdgeCrafter Segmentation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/segmentation/edgecrafter/README.md)
+* [H2-DETR Segmentation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/segmentation/h2detr/README.md)
+* [GTR Instance Segmentation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/segmentation/gtr/README.md)
+* [GTR 2D Human Pose Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/human_pose_estimation_2d/gtr/README.md)
+* [GTR Metric Depth](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/depth_estimation/gtr/README.md)
 * [RF-DETR Keypoint 2D Human Pose Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/human_pose_estimation_2d/rfdetr/README.md)
 * [EdgeCrafter 2D Human Pose Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/human_pose_estimation_2d/edgecrafter/README.md)
 * [Gaze Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/gaze_estimation/GazeEstimation.md)

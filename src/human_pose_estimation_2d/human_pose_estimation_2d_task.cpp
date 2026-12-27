@@ -147,6 +147,9 @@ HumanPoseEstimation2DTask::ModelType HumanPoseEstimation2DTask::detectModelType(
         (lower_name.find("edgecrafter") == 0 && lower_name.find("pose") != std::string::npos)) {
         return ModelType::EDGECRAFTER;
     }
+    if (lower_name.find("gtr") == 0 && lower_name.find("pose") != std::string::npos) {
+        return ModelType::GTR;
+    }
 
     return ModelType::UNKNOWN;
 }
@@ -161,7 +164,8 @@ std::unique_ptr<Preprocessor> HumanPoseEstimation2DTask::createPreprocessor(Mode
         return std::make_unique<YoloPreprocessor>(input_size);
 
     case ModelType::VITPOSE:
-    case ModelType::EDGECRAFTER: {
+    case ModelType::EDGECRAFTER:
+    case ModelType::GTR: {
         PreprocessConfig config;
         config.input_size = input_size;
         config.format = ImageFormat::NCHW;
@@ -185,7 +189,7 @@ HumanPoseEstimation2DTask::createPreprocessStrategy(ModelType type, const vision
     }
     preprocessor->applyImageInputType(model_info_);
 
-    if (type == ModelType::EDGECRAFTER) {
+    if (type == ModelType::EDGECRAFTER || type == ModelType::GTR) {
         return std::make_unique<ModelInputPosePreprocessStrategy>(std::move(preprocessor), model_info_);
     }
 
@@ -211,6 +215,13 @@ std::unique_ptr<PosePostprocessor> HumanPoseEstimation2DTask::createPostprocesso
     case ModelType::EDGECRAFTER:
         return std::make_unique<EdgeCrafterPosePostprocessor>(
             confidence_threshold, kDefaultEdgeCrafterKeypointThreshold, model_info_.output_names);
+
+    case ModelType::GTR: {
+        static const std::vector<std::string> kGtrDefaultOutputNames = {"scores", "labels", "keypoints"};
+        const auto& output_names = model_info_.output_names.empty() ? kGtrDefaultOutputNames : model_info_.output_names;
+        return std::make_unique<EdgeCrafterPosePostprocessor>(confidence_threshold,
+                                                              kDefaultEdgeCrafterKeypointThreshold, output_names);
+    }
 
     default:
         return nullptr;

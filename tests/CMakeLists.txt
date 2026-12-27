@@ -224,6 +224,22 @@ target_link_libraries(test_edgecrafter
     GTest::Main
 )
 
+# H2-DETR routing and contract tests
+add_executable(test_h2detr test_h2detr.cpp)
+target_link_whole_archive(test_h2detr neuriplo-tasks)
+target_link_libraries(test_h2detr
+    GTest::GTest
+    GTest::Main
+)
+
+# GTR routing and contract tests
+add_executable(test_gtr test_gtr.cpp)
+target_link_whole_archive(test_gtr neuriplo-tasks)
+target_link_libraries(test_gtr
+    GTest::GTest
+    GTest::Main
+)
+
 # Gaze estimation tests
 add_executable(test_gaze_estimation test_gaze_estimation.cpp)
 target_link_whole_archive(test_gaze_estimation neuriplo-tasks)
@@ -293,6 +309,8 @@ add_test(NAME test_open_vocab_detection COMMAND test_open_vocab_detection)
 add_test(NAME test_gaussian_splatting COMMAND test_gaussian_splatting)
 add_test(NAME test_image_input_type COMMAND test_image_input_type)
 add_test(NAME test_edgecrafter COMMAND test_edgecrafter)
+add_test(NAME test_h2detr COMMAND test_h2detr)
+add_test(NAME test_gtr COMMAND test_gtr)
 add_test(NAME test_gaze_estimation COMMAND test_gaze_estimation)
 add_test(NAME test_monocular_3d_detection COMMAND test_monocular_3d_detection)
 add_test(NAME test_factory_aliases COMMAND test_factory_aliases)

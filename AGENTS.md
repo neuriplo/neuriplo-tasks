@@ -232,13 +232,19 @@ in `taskDescriptors()` are checked in order (first match wins):
 
 1. Segmentation before generic YOLO: `"yoloseg"`, `"yolov10seg"`, `"yolo26seg"`, `"rfdetrseg"`, `yolo*seg*` → `InstanceSegmentationTask`
 1b. EdgeCrafter segmentation: `ecseg*`, `edgecrafter*`+`seg` → `InstanceSegmentationTask` (with `EdgeCrafterSegmentationPostprocessor`)
+1c. H2-DETR segmentation: `h2detr*`+`seg` → `InstanceSegmentationTask` (with `EdgeCrafterSegmentationPostprocessor`)
+1d. GTR instance segmentation: `gtr*`+`seg` (excluding `semseg`/`semantic`) → `InstanceSegmentationTask` (with `EdgeCrafterSegmentationPostprocessor`)
 2. RF-DETR pose: `rfdetr*`+(`pose`|`keypoint`|`kpt`) → `HumanPoseEstimation2DTask` (with `RfDetrPosePostprocessor`)
 2b. YOLO pose: `yolo*pose*` → `HumanPoseEstimation2DTask` (with `YoloPosePostprocessor`)
 2c. EdgeCrafter pose: `ecpose*`, `edgecrafter*`+`pose` → `HumanPoseEstimation2DTask` (with `EdgeCrafterPosePostprocessor`)
 2d. `"vitpose"` → `HumanPoseEstimation2DTask` (with `VitPosePostprocessor`)
+2e. GTR pose: `gtr*`+`pose` → `HumanPoseEstimation2DTask` (with `EdgeCrafterPosePostprocessor` using GTR output order)
 3. YOLO depth: `yolo*depth*` → `DepthEstimationTask` (with `YoloDepthPostprocessor`)
+3b. GTR metric depth: `gtr*`+`depth` → `DepthEstimationTask` (ImageNet preprocessor, depth-map postprocessor, meters)
 4. YOLO prefix: any `yolo*` → `ObjectDetectionTask`
 4b. EdgeCrafter detection: `ecdet*`, `edgecrafter*` → `ObjectDetectionTask` (with `EdgeCrafterPostprocessor`)
+4c. H2-DETR detection: `h2detr*` (without `seg`) → `ObjectDetectionTask` (with `EdgeCrafterPostprocessor`)
+4d. GTR detection: `gtr*` (without task markers `seg`/`pose`/`depth`/`obb`/`semseg`/`semantic`/`oriented`) → `ObjectDetectionTask` (with `EdgeCrafterPostprocessor`)
 5. RT-DETR family: `"rtdetr"`, `"rtdetrv2"`, `"rtdetrul"`, `"rtdetrultralytics"`, `"rfdetr"`, `"dfine"`, `deim*` → `ObjectDetectionTask`
 6. `"owlv2"`, `"owlvit"`, `"groundingdino"` → `OpenVocabDetectionTask`
 7. `"torchvisionclassifier"`, `"vitclassifier"`, `"tensorflowclassifier"`, `resnet*`, `*tensorflow*` → `ClassificationTask`

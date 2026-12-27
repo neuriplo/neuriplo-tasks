@@ -25,7 +25,7 @@ class HumanPoseEstimation2DTask : public TaskInterface {
     std::vector<Result> postprocess(const Size& frame_size, const std::vector<Tensor>& tensors) override;
 
   private:
-    enum class ModelType : uint8_t { RFDETRPOSE, UNKNOWN, YOLO, VITPOSE, EDGECRAFTER };
+    enum class ModelType : uint8_t { RFDETRPOSE, UNKNOWN, YOLO, VITPOSE, EDGECRAFTER, GTR };
 
     std::unique_ptr<PosePreprocessStrategy> preprocess_strategy_;
     std::unique_ptr<PosePostprocessor> postprocessor_;

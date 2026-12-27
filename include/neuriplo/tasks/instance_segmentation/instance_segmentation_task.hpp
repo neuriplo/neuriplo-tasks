@@ -18,7 +18,8 @@ class InstanceSegmentationTask : public TaskInterface {
         YOLO_V10_SEG,   // YOLOv10 segmentation (NMS-free, 2 outputs: detections+coeffs + mask prototypes)
         YOLO_26_SEG,    // YOLO26 segmentation (NMS-free, 2 outputs: detections+coeffs + mask prototypes)
         RF_DETR_SEG,    // RF-DETR segmentation (3 outputs: boxes + labels + masks)
-        EDGECRAFTER_SEG // EdgeCrafter segmentation (4 outputs: labels + boxes + scores + masks, two-input)
+        EDGECRAFTER_SEG // EdgeCrafter / H2-DETR / GTR segmentation (4 outputs: labels + boxes + scores + masks,
+                        // two-input)
     };
 
     explicit InstanceSegmentationTask(const ModelInfo& model_info, const std::string& model_name,
