@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-27
+
 ### Added
 - GTR detection, instance-segmentation, 2D human pose, and metric depth support
   (`gtr*` detection, `gtr*seg*` segmentation excluding `semseg`, `gtr*pose*`
@@ -374,7 +376,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - clang-format and clang-tidy configuration
 - CI workflow with lint, static analysis, build, and test jobs
 
-[Unreleased]: https://github.com/neuriplo/neuriplo-tasks/compare/v0.10.1...HEAD
+[Unreleased]: https://github.com/neuriplo/neuriplo-tasks/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/neuriplo/neuriplo-tasks/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/neuriplo/neuriplo-tasks/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/neuriplo/neuriplo-tasks/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/neuriplo/neuriplo-tasks/compare/v0.8.5...v0.9.0
