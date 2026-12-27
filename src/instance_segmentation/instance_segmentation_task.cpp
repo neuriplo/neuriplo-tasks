@@ -161,8 +161,14 @@ InstanceSegmentationTask::ModelType InstanceSegmentationTask::detectModelType(co
         return ModelType::YOLO_26_SEG;
     }
 
+    const bool is_h2detr =
+        lower_name.find("h2detr") == 0 || lower_name.find("h2-detr") == 0 || lower_name.find("h2_detr") == 0;
+    const bool is_gtr_seg = lower_name.find("gtr") == 0 && lower_name.find("seg") != std::string::npos &&
+                            lower_name.find("semseg") == std::string::npos &&
+                            lower_name.find("semantic") == std::string::npos;
     if (lower_name.find("ecseg") == 0 ||
-        (lower_name.find("edgecrafter") == 0 && lower_name.find("seg") != std::string::npos)) {
+        (lower_name.find("edgecrafter") == 0 && lower_name.find("seg") != std::string::npos) ||
+        (is_h2detr && lower_name.find("seg") != std::string::npos) || is_gtr_seg) {
         return ModelType::EDGECRAFTER_SEG;
     }
 

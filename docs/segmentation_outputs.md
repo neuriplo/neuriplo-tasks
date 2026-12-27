@@ -18,8 +18,8 @@ auto task = neuriplo_tasks::TaskFactory::createTaskInstance(
 ```
 
 The option applies to all instance-segmentation task families routed through
-`TaskFactory`, including YOLO segmentation, RF-DETR segmentation, and
-EdgeCrafter segmentation.
+`TaskFactory`, including YOLO segmentation, RF-DETR segmentation, EdgeCrafter
+segmentation, H2-DETR segmentation, and GTR instance segmentation.
 
 ## Result contract
 

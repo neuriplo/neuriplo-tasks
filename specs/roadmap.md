@@ -74,6 +74,18 @@ which stays the authority on the detail. This is the shape of the arc:
   verified against the v0.1 ONNX release; matcher keypoints are forwarded as
   tensors since the graph returns indices only. Packet:
   [2026-11-09-flexglue](2026-11-09-flexglue/requirements.md).
+- **H2-DETR detection and instance segmentation.** `h2detr*` routes detection
+  and `h2detr*seg*` routes instance segmentation through the existing
+  EdgeCrafter two-input preprocessor and postprocessors; upstream H2-DETR
+  exports the same `labels`/`boxes`/`scores`(/`masks`) contract. Packet:
+  [2026-12-27-h2detr](2026-12-27-h2detr/requirements.md).
+- **GTR detection, segmentation, pose, and metric depth.** `gtr*` routes
+  detection, `gtr*seg*` instance segmentation, `gtr*pose*` 2D pose, and
+  `gtr*depth*` metric depth; detection/segmentation/pose share EdgeCrafter's
+  two-input ImageNet contract and depth uses the 640x640 metric depth path.
+  Semantic segmentation and oriented detection remain rejected pending new
+  task/result contracts. Packet:
+  [2026-12-27-gtr](2026-12-27-gtr/requirements.md).
 
 ## Proposed
 

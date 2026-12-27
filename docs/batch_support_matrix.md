@@ -27,15 +27,20 @@ adoption flow: [batch_processing.md](./batch_processing.md).
 | Object detection — RT-DETR Ultralytics | `rtdetrul`, `rtdetrultralytics` | `[N,C,H,W]` | No — one buffer per image | **Yes** — `postprocessRTDETRUL` iterates `shape[0]` | **Ready** | |
 | Object detection — RF-DETR | `rfdetr` | `[N,C,H,W]` | No — one buffer per image | **Yes** — batch loop over `shape[0]` for boxes + labels | **Ready** | |
 | Object detection — EdgeCrafter | `ecdet*`, `edgecrafter` (det) | `[N,C,H,W]` + `orig_size` | **Yes** — stacked image buffers + batched `orig_size` | **Yes** — batch loop over `shape[0]` for scores, boxes, labels | **Ready** | |
+| Object detection — H2-DETR | `h2detr*` (det, no `seg`) | `[N,C,H,W]` + `orig_size` | **Yes** — stacked image buffers + batched `orig_size` | **Yes** — batch loop over `shape[0]` for scores, boxes, labels | **Ready** | Shares EdgeCrafter contract; upstream ONNX export currently runs `N=1` only. |
+| Object detection — GTR | `gtr*` (det, no `seg`/`pose`/`depth`/`obb`/`semseg`) | `[N,C,H,W]` + `orig_size` | **Yes** — stacked image buffers + batched `orig_size` | **Yes** — batch loop over `shape[0]` for scores, boxes, labels | **Ready** | Shares EdgeCrafter contract. |
 | Instance segmentation — YOLO | `yoloseg`, `yolo*seg*` | `[N,…]` det + proto heads | No — one buffer per image | **Yes** — per-batch NMS + mask gen via batch proto offset | **Ready** | |
 | Instance segmentation — RF-DETR | `rfdetrseg` | `[N,C,H,W]` | No — one buffer per image | **Yes** — batch loop over `shape[0]` for boxes, labels, masks | **Ready** | |
 | Instance segmentation — EdgeCrafter | `ecseg*`, `edgecrafter*seg*` | Multi-input | **Yes** — stacked image buffers + batched `orig_size` | **Yes** — batch loop over `shape[0]` for scores, boxes, labels, masks | **Ready** | |
+| Instance segmentation — H2-DETR | `h2detr*seg*` | Multi-input | **Yes** — stacked image buffers + batched `orig_size` | **Yes** — batch loop over `shape[0]` for scores, boxes, labels, masks | **Ready** | Shares EdgeCrafter contract; upstream ONNX export currently runs `N=1` only. |
+| Instance segmentation — GTR | `gtr*seg*` (not `semseg`) | Multi-input | **Yes** — stacked image buffers + batched `orig_size` | **Yes** — batch loop over `shape[0]` for scores, boxes, labels, masks | **Ready** | Shares EdgeCrafter contract. |
 | 2D Human Pose — YOLO | `yolo*pose*` | `[N,anchors,C]` or `[N,C,anchors]` | No — one buffer per image | **Yes** — batch loop over `shape[0]`; per-batch body NMS | **Ready** | |
 | 2D Human Pose — ViTPose | `vitpose` | `[N,J,H,W]` heatmaps | No — one buffer per image | **Yes** — one `HumanPose2D` per `shape[0]` | **Ready** | Covered by `tests/test_human_pose_estimation_2d_batch.cpp`. |
 | 2D Human Pose — EdgeCrafter | `ecpose*`, `edgecrafter*pose*` | Multi-input | **Yes** — stacked image buffers + batched `orig_size` | **Yes** — batch loop over `shape[0]` for scores, keypoints, labels | **Ready** | |
+| 2D Human Pose — GTR | `gtr*pose*` | Multi-input | **Yes** — stacked image buffers + batched `orig_size` | **Yes** — batch loop over `shape[0]` for scores, keypoints, labels | **Ready** | Shares EdgeCrafter pose decoder; GTR output order `scores`/`labels`/`keypoints`. |
 | Gaze estimation | `gaze`, `ethxgaze*`, `gazetr*` | `[B,2]` pitch/yaw or `[B,3]` vector | No — one buffer per image | **Yes** — one `GazeEstimation` per batch row | **Ready** | ETH-XGaze/OpenGaze angle convention. |
 | Monocular 3D detection | `urbanomni*`, `monocular3d*`, `mono3d` | `[B,4+nc+8kd,N]` or `[B,N,4+nc+8kd]`(+obj) | No — one buffer per image | **Yes** — batch loop over `shape[0]`; per-slice NMS | **Ready** | kd=2/3 corner values; ground-first order. |
-| Depth estimation | `*depthanythingv2*` | `[N,H,W]` or `[N,1,H,W]` / NCHW | No — one buffer per image | **Yes** — one `DepthEstimation` per batch index | **Ready** | Covered by `tests/test_depth_estimation_batch.cpp`. |
+| Depth estimation | `*depthanythingv2*`, `gtr*depth*` | `[N,H,W]` or `[N,1,H,W]` / NCHW | No — one buffer per image | **Yes** — one `DepthEstimation` per batch index | **Ready** | Covered by `tests/test_depth_estimation_batch.cpp`; GTR returns metric meters. |
 | Gaussian splatting | `lgm`, `grm`, `*splat*` | `[N,C,H,W]` views; output `[N,G,14]` | No — **one buffer per view** (`getRequiredFrames()=4`) | Partial — reads `[N,G,14]` but **one** `Result` | N/A | Multi-view ≠ image batch; merged gaussian list. |
 | Video classification | `videomae`, `vivit`, `timesformer`, `pevideo*`, `vjepa*`, `videoprism*` | `[N,T,C,H,W]` clip | Temporal — **one** concatenated buffer | No — single clip `top_k` | N/A | `vector<Image>` = frame list; batch axis is clip, not images. |
 | Optical flow | `raft` | `[N,2,H,W]` flow field | Pair — even `Mat` count, one buffer per pair | No — assumes `[1,2,H,W]` | N/A | `getRequiredFrames()=2`; not `N` independent images. |
@@ -43,7 +48,7 @@ adoption flow: [batch_processing.md](./batch_processing.md).
 | Open-vocab detection | `owlv2`, `owlvit`, `groundingdino` | `[N,C,H,W]` + text | **Yes** — stacked image buffers; text tokens shared across batch | **Yes** — batch loop over `shape[0]` for boxes + logits | **Ready** | |
 | Image understanding | `gemma4`, `imageunderstanding`, `llama*` | Text + raw RGB payload | No — prompt + **one** image | No — single `ImageUnderstanding` string | N/A | Generative; single request semantics. |
 
-**Coverage:** every `TaskFactory` registration row has an entry above (det/seg/pose EdgeCrafter grouped by routing).
+**Coverage:** every `TaskFactory` registration row has an entry above (det/seg/pose EdgeCrafter, H2-DETR det/seg, and GTR det/seg/pose/depth grouped by routing).
 
 ---
 
@@ -51,7 +56,7 @@ adoption flow: [batch_processing.md](./batch_processing.md).
 
 ### A — Per-image loop (one `vector<uint8_t>` per image)
 
-**Families:** classification, depth, YOLO detection/seg (standard), RF-DETR det/seg, YOLO pose (via `Preprocessor::preprocess(imgs)`), RT-DETR UL, gaze estimation (ImageNet 224 face crop), monocular 3D (YOLO letterbox).
+**Families:** classification, depth (including GTR depth), YOLO detection/seg (standard), RF-DETR det/seg, YOLO pose (via `Preprocessor::preprocess(imgs)`), RT-DETR UL, gaze estimation (ImageNet 224 face crop), monocular 3D (YOLO letterbox).
 
 - Contract: `results.size() == imgs.size()`.
 - Consumer must stack buffers into `[N,C,H,W]` (or engine-specific layout) before inference.
@@ -59,7 +64,7 @@ adoption flow: [batch_processing.md](./batch_processing.md).
 
 ### B — Multi-input with stacking (batched image + batched side inputs)
 
-**Families:** RT-DETR style, EdgeCrafter det/seg/pose, open-vocab.
+**Families:** RT-DETR style, EdgeCrafter det/seg/pose, H2-DETR det/seg, GTR det/seg/pose, open-vocab.
 
 - Preprocesses all `imgs`; concatenates per-image buffers into one batched image tensor.
 - Side inputs (`orig_target_sizes`, `orig_size`) are stacked: `[N,2]` int64.
@@ -86,7 +91,7 @@ adoption flow: [batch_processing.md](./batch_processing.md).
 
 | Component | Layout handled | Source |
 |-----------|----------------|--------|
-| `DepthAnythingV2Postprocessor` | `[N,H,W]`, `[N,1,H,W]`, NCHW 4D | `src/depth_estimation/depth_anything_v2_postprocessor.cpp` |
+| `DepthAnythingV2Postprocessor` (also GTR metric depth) | `[N,H,W]`, `[N,1,H,W]`, NCHW 4D | `src/depth_estimation/depth_anything_v2_postprocessor.cpp` |
 | `ViTPosePostprocessor` | `[N,J,H,W]` | `src/human_pose_estimation_2d/vit_pose_postprocessor.cpp` |
 | `YoloPostprocessor` (standard) | `[N,anchors,cls+4]` or `[N,cls+4,anchors]` | `src/object_detection/yolo_postprocessor.cpp` |
 | `YoloPosePostprocessor` | `[N,anchors,kpts+C]` or `[N,kpts+C,anchors]` | `src/human_pose_estimation_2d/yolo_pose_postprocessor.cpp` |
@@ -97,9 +102,9 @@ adoption flow: [batch_processing.md](./batch_processing.md).
 | `RfDetrSegmentationPostprocessor` | `[N,Q,4]` + `[N,Q,C]` + `[N,Q,H,W]` masks | `src/instance_segmentation/rfdetr_segmentation_postprocessor.cpp` |
 | `RtDetrPostprocessor` (UL) | `[N,Q,4+C]` combined output | `src/object_detection/rtdetr_postprocessor.cpp` |
 | `RtDetrPostprocessor` (standard) | `[N,Q]` scores/labels + `[N,Q,4]` boxes | `src/object_detection/rtdetr_postprocessor.cpp` |
-| `EdgeCrafterPostprocessor` | `[N,Q]` scores/labels + `[N,Q,4]` boxes | `src/object_detection/edgecrafter_postprocessor.cpp` |
-| `EdgeCrafterSegmentationPostprocessor` | `[N,Q]` scores/labels + `[N,Q,4]` boxes + `[N,Q,H,W]` masks | `src/instance_segmentation/edgecrafter_segmentation_postprocessor.cpp` |
-| `EdgeCrafterPosePostprocessor` | `[N,Q]` scores/labels + `[N,Q,K,D]` keypoints | `src/human_pose_estimation_2d/edgecrafter_pose_postprocessor.cpp` |
+| `EdgeCrafterPostprocessor` (also H2-DETR and GTR detection) | `[N,Q]` scores/labels + `[N,Q,4]` boxes | `src/object_detection/edgecrafter_postprocessor.cpp` |
+| `EdgeCrafterSegmentationPostprocessor` (also H2-DETR and GTR segmentation) | `[N,Q]` scores/labels + `[N,Q,4]` boxes + `[N,Q,H,W]` masks | `src/instance_segmentation/edgecrafter_segmentation_postprocessor.cpp` |
+| `EdgeCrafterPosePostprocessor` (also GTR pose) | `[N,Q]` scores/labels + `[N,Q,K,D]` keypoints | `src/human_pose_estimation_2d/edgecrafter_pose_postprocessor.cpp` |
 | `GroundingDinoPostprocessor` | `[N,Q,4]` boxes + `[N,Q,seq_len]` logits | `src/open_vocab_detection/grounding_dino_postprocessor.cpp` |
 | `OWLv2Postprocessor` | `[N,Q,4]` boxes + `[N,Q,num_prompts]` logits (+ objectness) | `src/open_vocab_detection/owlv2_postprocessor.cpp` |
 

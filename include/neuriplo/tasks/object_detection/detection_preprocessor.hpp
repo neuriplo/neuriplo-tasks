@@ -36,11 +36,11 @@ class RtDetrPreprocessor : public Preprocessor {
 };
 
 /**
- * @brief EdgeCrafter preprocessor
+ * @brief EdgeCrafter / H2-DETR / GTR preprocessor
  *
- * EdgeCrafter previously shared the RT-DETR preprocessor. It keeps ImageNet
- * normalization: no EdgeCrafter model was available to verify a change against,
- * so its behaviour is preserved rather than assumed to match RT-DETR's.
+ * EdgeCrafter, H2-DETR, and GTR detection/segmentation/pose use the same
+ * two-input export (`images`, `orig_target_sizes`) with direct resize and
+ * ImageNet mean/std normalization.
  */
 class EdgeCrafterPreprocessor : public Preprocessor {
   public:

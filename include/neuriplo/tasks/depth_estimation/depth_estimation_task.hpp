@@ -16,7 +16,13 @@ class DepthEstimationPostprocessor;
  */
 class DepthEstimationTask : public BaseTask {
   public:
-    enum class ModelType : uint8_t { DEPTH_ANYTHING_V2, DEPTH_ANYTHING_3, YOLO_DEPTH, DEPTH_ANYTHING_3_METRIC };
+    enum class ModelType : uint8_t {
+        DEPTH_ANYTHING_V2,
+        DEPTH_ANYTHING_3,
+        YOLO_DEPTH,
+        DEPTH_ANYTHING_3_METRIC,
+        GTR_DEPTH
+    };
 
     explicit DepthEstimationTask(const ModelInfo& model_info, const std::string& model_name,
                                  const TaskConfig& config = TaskConfig{});

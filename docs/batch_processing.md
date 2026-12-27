@@ -176,7 +176,7 @@ Export batched YOLO ONNX with a dynamic batch axis; see
 - Video classification (`vector<Image>` = frame list for one clip)
 - Optical flow (pairs of frames)
 - Gaussian splatting (multi-view set)
-- RT-DETR / EdgeCrafter / open-vocab (multi-input, often `imgs[0]` only today)
+- RT-DETR / EdgeCrafter / H2-DETR / GTR / open-vocab (multi-input, often `imgs[0]` only today)
 
 ---
 

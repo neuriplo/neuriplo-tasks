@@ -8,6 +8,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- GTR detection, instance-segmentation, 2D human pose, and metric depth support
+  (`gtr*` detection, `gtr*seg*` segmentation excluding `semseg`, `gtr*pose*`
+  pose, `gtr*depth*` depth). GTR detection/segmentation/pose reuse the
+  EdgeCrafter two-input ImageNet-normalized preprocessor and postprocessors
+  (pose with GTR's `scores`/`labels`/`keypoints` output order and COCO label
+  offset); GTR metric depth uses the 640x640 ImageNet depth preprocessor and
+  depth-map postprocessor returning meters. Semantic segmentation and oriented
+  detection exports are rejected until task/result contracts exist. Adds
+  `test_gtr`, export guides under `export/{detection,segmentation,
+  human_pose_estimation_2d,depth_estimation}/gtr/`, and README routing entries.
+  GTR code and weights are MIT-licensed.
+- H2-DETR detection and instance-segmentation support (`h2detr*` detection,
+  `h2detr*seg*` instance segmentation), sharing the EdgeCrafter two-input
+  ImageNet-normalized preprocessor and `labels`/`boxes`/`scores`(/`masks`)
+  postprocessors. Adds `test_h2detr`, export guides under
+  `export/detection/h2detr/` and `export/segmentation/h2detr/`, and README
+  routing entries. H2-DETR weights/code are under a non-commercial license;
+  weights and ONNX files are never committed.
 - Depth Anything 3 metric-depth support (`da3metric-large`,
   `depth-anything-3-metric`, and any DA3 name containing `metric`). Metric
   models use the existing 504-default DA3 preprocessor and apply upstream's

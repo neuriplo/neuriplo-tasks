@@ -125,8 +125,9 @@ TEST(FactoryAliases, EveryQuotedAliasRoutesViaTaskFactory) {
 // are prefix/substring matchers documented in README prose rather than as
 // quoted table rows.
 TEST(FactoryAliases, EveryFactoryKeyIsDocumentedInReadme) {
-    static const std::set<std::string> kRoutingFragments = {"seg", "pose", "depth",    "splat",     "resnet",
-                                                            "kpt", "det",  "keypoint", "tensorflow"};
+    static const std::set<std::string> kRoutingFragments = {"seg",      "pose", "depth",    "splat",      "resnet",
+                                                            "kpt",      "det",  "keypoint", "tensorflow", "semseg",
+                                                            "semantic", "obb",  "oriented"};
 
     const std::string factory = readFile(NEURIPLO_TASKS_TASK_FACTORY_PATH);
     ASSERT_FALSE(factory.empty()) << "task_factory.cpp not readable at " << NEURIPLO_TASKS_TASK_FACTORY_PATH;

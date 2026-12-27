@@ -47,7 +47,7 @@ class ObjectDetectionTask : public TaskInterface {
         RT_DETR_UL,    // RT-DETR Ultralytics - different postprocessing
         RF_DETR,       // RF-DETR - different postprocessing
 
-        EDGECRAFTER // EdgeCrafter - two-input, already-scaled boxes, no NMS
+        EDGECRAFTER // EdgeCrafter / H2-DETR / GTR - two-input, already-scaled boxes, no NMS
     };
 
     /**

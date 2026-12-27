@@ -92,8 +92,12 @@ Discovered by probing real ONNX files; see
 - **RT-DETR, RT-DETRv2, D-FINE, DEIM** take `images` scaled to `[0,1]` with
   **no ImageNet mean/std**, plus `orig_target_sizes`; they return
   `labels`/`boxes`/`scores`. **RF-DETR and EdgeCrafter do apply ImageNet
-  statistics.** Sharing a preprocessor across these families is how the
-  distinction gets lost.
+  statistics.** H2-DETR and GTR detection/segmentation/pose share
+  EdgeCrafter's two-input, ImageNet-normalized `labels`/`boxes`/`scores`
+  (plus optional `masks`/`keypoints`) contract; GTR depth uses a single
+  ImageNet-normalized `images` input and outputs metric `pred_depth` in meters.
+  Sharing a preprocessor across these families is how the distinction gets
+  lost.
 - A detector that returns nothing, or boxes clustered off-frame, is nearly
   always a normalization or coordinate-space mismatch — not a broken model.
 

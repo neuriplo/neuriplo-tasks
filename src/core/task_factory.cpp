@@ -97,7 +97,7 @@ std::unique_ptr<TaskInterface> createMonocular3DTask([[maybe_unused]] const std:
 
 const std::vector<TaskDescriptor>& taskDescriptors() {
     static const std::vector<TaskDescriptor> descriptors = {
-        // Instance segmentation before generic YOLO / EdgeCrafter detection.
+        // Instance segmentation before generic YOLO / EdgeCrafter / H2-DETR detection.
         {"YoloSegmentation", TaskFamily::InstanceSegmentation,
          [](const std::string& normalized) {
              return normalized == "yoloseg" || normalized == "yolov10seg" || normalized == "yolo26seg" ||
@@ -106,6 +106,15 @@ const std::vector<TaskDescriptor>& taskDescriptors() {
          createSegmentationTask},
         {"EdgeCrafterSegmentation", TaskFamily::InstanceSegmentation,
          [](const std::string& normalized) { return startsWith(normalized, "ecseg"); }, createSegmentationTask},
+        {"H2DetrSegmentation", TaskFamily::InstanceSegmentation,
+         [](const std::string& normalized) { return startsWith(normalized, "h2detr") && contains(normalized, "seg"); },
+         createSegmentationTask},
+        {"GtrSegmentation", TaskFamily::InstanceSegmentation,
+         [](const std::string& normalized) {
+             return startsWith(normalized, "gtr") && contains(normalized, "seg") &&
+                    !contains(normalized, "semseg") && !contains(normalized, "semantic");
+         },
+         createSegmentationTask},
 
         // Pose before generic YOLO / EdgeCrafter detection.
         {"RfDetrPose", TaskFamily::HumanPoseEstimation2D,
@@ -119,6 +128,9 @@ const std::vector<TaskDescriptor>& taskDescriptors() {
          createPoseTask},
         {"EdgeCrafterPose", TaskFamily::HumanPoseEstimation2D,
          [](const std::string& normalized) { return startsWith(normalized, "ecpose"); }, createPoseTask},
+        {"GtrPose", TaskFamily::HumanPoseEstimation2D,
+         [](const std::string& normalized) { return startsWith(normalized, "gtr") && contains(normalized, "pose"); },
+         createPoseTask},
         {"VitPose", TaskFamily::HumanPoseEstimation2D,
          [](const std::string& normalized) { return normalized == "vitpose"; }, createPoseTask},
 
@@ -136,6 +148,12 @@ const std::vector<TaskDescriptor>& taskDescriptors() {
          [](const std::string& normalized) {
              return contains(normalized, "depthanything3") || startsWith(normalized, "da3");
          },
+         []([[maybe_unused]] const std::string& model_type, const std::string& normalized, const ModelInfo& model_info,
+            const TaskConfig& config) {
+             return std::make_unique<DepthEstimationTask>(model_info, normalized, config);
+         }},
+        {"GtrDepth", TaskFamily::DepthEstimation,
+         [](const std::string& normalized) { return startsWith(normalized, "gtr") && contains(normalized, "depth"); },
          []([[maybe_unused]] const std::string& model_type, const std::string& normalized, const ModelInfo& model_info,
             const TaskConfig& config) {
              return std::make_unique<DepthEstimationTask>(model_info, normalized, config);
@@ -158,6 +176,16 @@ const std::vector<TaskDescriptor>& taskDescriptors() {
              }
              return createDetectionTask(model_type, normalized, model_info, config);
          }},
+        {"H2DetrDetection", TaskFamily::Detection,
+         [](const std::string& normalized) { return startsWith(normalized, "h2detr"); }, createDetectionTask},
+        {"GtrDetection", TaskFamily::Detection,
+         [](const std::string& normalized) {
+             return startsWith(normalized, "gtr") && !contains(normalized, "seg") && !contains(normalized, "pose") &&
+                    !contains(normalized, "depth") && !contains(normalized, "obb") &&
+                    !contains(normalized, "oriented") && !contains(normalized, "semantic") &&
+                    !contains(normalized, "semseg");
+         },
+         createDetectionTask},
         {"DetrDetection", TaskFamily::Detection,
          [](const std::string& normalized) {
              // ObjectDetectionTask already maps these to RT_DETR_STYLE; without
